@@ -2,22 +2,22 @@
   "schema": 2,
   "owner": "letsgal-authoring-kit",
   "skill": "letsgal-authoring",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "channels": [
     {
       "id": "stable",
       "label": "正式版",
       "bundle": "channels/stable/bundle.json",
-      "revision": "20261123-studio350",
-      "version": "3.5.0"
+      "revision": "20261204-authoring351",
+      "version": "3.5.1"
     },
     {
       "id": "beta",
       "label": "Beta",
       "bundle": "channels/beta/bundle.json",
-      "revision": "20261123-authoring-docs",
+      "revision": "20261204-authoring351",
       "version": "2.9.2"
     }
   ],
-  "revision": "20261123-studio350"
+  "revision": "20261204-authoring351"
 }

@@ -70,6 +70,7 @@
     "channels/stable/skills/letsgal-authoring/LICENSE",
     "channels/stable/skills/letsgal-authoring/SKILL.md",
     "channels/stable/skills/letsgal-authoring/agents/openai.yaml",
+    "channels/stable/skills/letsgal-authoring/examples/make_scene.py",
     "channels/stable/skills/letsgal-authoring/examples/选择练习.json",
     "channels/stable/skills/letsgal-authoring/references/asset-cleanup.md",
     "channels/stable/skills/letsgal-authoring/references/collaboration-git.md",

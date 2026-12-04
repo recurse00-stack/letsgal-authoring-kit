@@ -10,6 +10,7 @@ KNOWN = {"narration", "dialogue", "storyParagraph", "comment", "branch", "if",
          "callFragment", "setver", "wait", "endChapter", "choiceStart", "choiceOption",
          "choiceEnd", "conditionStart", "conditionElse", "conditionEnd",
          "performanceStart", "performanceEnd", "stopBackgroundPerformance"}
+STUDIO_MEDIA = {"showIllustration", "updateIllustration", "removeIllustration", "autoSave", "sound"}
 TEXT = {"narration", "dialogue", "storyParagraph", "comment"}
 CONTROL = {"choiceStart", "choiceOption", "choiceEnd", "conditionStart", "conditionElse", "conditionEnd"}
 
@@ -156,6 +157,32 @@ def check(target, format_profile='auto'):
             else:
                 issue('error', cl, 'invalid rightKind', 'condition_shape')
         return unsupported
+
+    def media_fields(kind, props, loc):
+        # Inspect only observed 3.5 fields. Do not resolve assets or simulate playback.
+        if kind == "removeIllustration" and props.get("illustrationTargetsJson") != "" and "illustrationTargetsJson" in props:
+            targets = embedded(props, "illustrationTargetsJson", loc)
+            for index, target in enumerate(targets or []):
+                if not isinstance(target, str) or not target.strip():
+                    issue("error", loc + ".illustrationTargetsJson[%d]" % index,
+                          "expected a non-empty illustration name", "illustration_target_shape")
+        fields = {
+            "showIllustration": ("illustrationId", "image"),
+            "updateIllustration": ("illustrationId",),
+            "sound": ("uri", "soundId", "audioClipId", "filterPresetId"),
+        }
+        for key in fields.get(kind, ()):
+            if key in props and not isinstance(props[key], str):
+                issue("error", loc + "." + key, key + " must be a string", "media_field_shape")
+        if kind == "sound" and props.get("audioClipId") and not props.get("uri"):
+            issue("warning", loc, "saved clip has no URI; verify the rendered asset in Studio",
+                  "clip_uri_unverified")
+        if kind == "autoSave":
+            issue("warning", loc, "verify game auto-save is enabled and load the slot in a debug game",
+                  "autosave_runtime_unverified")
+        else:
+            issue("warning", loc, "asset resolution, target state and playback require the project",
+                  "media_runtime_unverified")
 
     def performance_fields(kind, props, loc):
         """Stable r7 stored loop shape and control identifiers; no playback simulation."""
@@ -346,12 +373,14 @@ def check(target, format_profile='auto'):
                 kind, props = block.get("type"), block.get("props")
                 if not isinstance(kind, str) or not kind:
                     issue("error", bl, "type must be a non-empty string")
-                elif kind not in KNOWN:
+                elif kind not in KNOWN and kind not in STUDIO_MEDIA:
                     unchecked_blocks += 1
                     issue("warning", bl, "instruction is outside this checker's supported subset; consult official reference")
                 if not isinstance(props, dict):
                     issue("error", bl, "props must be an object")
                     continue
+                if isinstance(kind, str) and kind in STUDIO_MEDIA:
+                    media_fields(kind, props, bl)
                 performance_fields(kind, props, bl)
                 required_parameter = {'branch':'choices','if':'conditions','callFragment':'fragmentId','setver':'key'}.get(kind) if isinstance(kind,str) else None
                 if format_profile == 'auto' and required_parameter and required_parameter not in props:

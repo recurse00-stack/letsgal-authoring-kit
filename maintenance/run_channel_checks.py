@@ -73,7 +73,17 @@ def run(bundle,scratch,previous=None):
     code,data,err=call('beta','Check');record('check reports selected payload version',code==0 and data.get('bundle_version')==original_channel['version'] and data.get('installed_version')==original_channel['version'],data)
     saved=json.loads((area/'installer-state.json').read_text('utf-8'));record('saved installation choice includes selected channel',saved.get('Channel')=='beta')
     code,data,err=call('beta','Uninstall');record('uninstall retains last payload and personal data',code==0 and not target.exists() and hashes(Path(data['backup']))==good and all(hashes(area).get(p)==h for p,h in personal.items()),data)
-    if previous:
+    if previous and json.loads((previous/'bundle.json').read_text('utf-8'))['schema']==2:
+        for channel in ('stable','beta'):
+            oldhome=scratch/('previous-'+channel);oldhome.mkdir()
+            code,data,err=call(channel,src=previous,user=oldhome)
+            oldtarget=oldhome/'.agents/skills/letsgal-authoring';old=hashes(oldtarget)
+            record('previous '+channel+' installed by original installer',code==0 and bool(old),data)
+            code,data,err=call(channel,user=oldhome)
+            recoverable=(hashes(oldtarget)==old if data.get('action')=='already_current'
+                         else bool(data.get('backup')) and hashes(Path(data['backup']))==old)
+            record('upgrade '+channel+' preserves previous payload',code==0 and installed(channel,oldtarget) and recoverable,data)
+    elif previous:
         oldhome=scratch/'old-combined-home';oldhome.mkdir();code,data,err=call(src=previous,user=oldhome)
         oldtarget=oldhome/'.agents/skills/letsgal-authoring';old=hashes(oldtarget)
         record('old combined fixture installed through its original installer',code==0 and bool(old),data)

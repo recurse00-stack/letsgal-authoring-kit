@@ -273,13 +273,60 @@
     const folded=value.toLocaleLowerCase();let cursor=0;
     while(cursor<value.length){let at=value.length,len=0;for(const t of terms){const found=folded.indexOf(t,cursor);if(found>=0&&found<at){at=found;len=t.length;}}container.append(document.createTextNode(value.slice(cursor,at)));if(!len)break;container.append(text('mark',value.slice(at,at+len)));cursor=at+len;}
   }
+  // Literal search takes priority. Expand author vocabulary only if it has no hits in this scope.
+  const searchConcepts = [
+    ['背景音乐', 'bgm', '背景乐', '配乐'],
+    ['换曲', '切换音乐', '更换音乐', '换音乐', '交替过渡', '切换', '更换', '换'],
+    ['自动存档', '自动档', '自动槽', 'autosave'],
+    ['开启', '打开', '启用', '设置', '开'],
+    ['读档', '读取存档', '载入存档'],
+    ['黑白', '灰度', 'grayscale'],
+    ['彩色', '原色'],
+    ['插图', '插画'],
+    ['退场', '移除', '消失']
+  ];
+  const searchVocabulary = new Map();
+  for (const group of searchConcepts) {
+    for (const word of group) searchVocabulary.set(word, group);
+  }
+  const questionParts = /(怎么才能|怎么样|为什么|如何|怎么|哪儿|哪里|之后|以后|变成|变回|变|后|了|的|吗|呢|[\s，。？！、,.?!]+)/;
+  const vocabularyPattern = new RegExp('(' + [...searchVocabulary.keys()].sort((a,b)=>b.length-a.length).join('|') + ')', 'g');
+  function questionGroups(query) {
+    const parts=query.toLocaleLowerCase().split(vocabularyPattern).filter(Boolean);
+    if(!parts.some(p=>searchVocabulary.has(p)))return [];
+    const groups=[];
+    for(const part of parts){
+      const concept=searchVocabulary.get(part);
+      if(concept){if(!groups.includes(concept))groups.push(concept);continue;}
+      // Unrecognized words remain required, so a specific question cannot silently widen.
+      for(const word of part.split(questionParts)){
+        if(word && !questionParts.test(word))groups.push([word]);
+      }
+    }
+    return groups;
+  }
+  function findSections(rows, groups) {
+    if(!groups.length)return [];
+    const found=[];
+    for(const row of rows){
+      const matches=groups.map(group=>group.filter(t=>(group.length===1||t.length>1)&&row.fold.includes(t)));
+      if(matches.some(group=>!group.length))continue;
+      const title=row.title.toLocaleLowerCase();
+      const score=matches.filter(group=>group.some(t=>title.includes(t))).length;
+      found.push({...row,terms:matches.flat(),score});
+    }
+    return found.sort((a,b)=>b.score-a.score);
+  }
+
   function search(){
     const query=$('search').value.trim().slice(0,120),scope=$('search-scope').value;show('clear-search',!!query);show('search-results',!!query);
     if(!query){$('result-list').replaceChildren();return;}
-    const terms=[...new Set(query.toLocaleLowerCase().split(/\s+/).filter(Boolean))];
-    const found=index.filter(i=>(scope==='all'||scope==='current'&&i.editionUid===context.edition?.uid||moduleOf(i.area)===scope)&&terms.every(t=>i.fold.includes(t))).map(i=>({...i,score:terms.reduce((n,t)=>n+(i.title.toLocaleLowerCase().includes(t)?5:0),0)})).sort((a,b)=>b.score-a.score);
+    const rows=index.filter(i=>scope==='all'||scope==='current'&&i.editionUid===context.edition?.uid||moduleOf(i.area)===scope);
+    const words=[...new Set(query.toLocaleLowerCase().split(/\s+/).filter(Boolean))];
+    let found=findSections(rows,words.map(t=>[t]));
+    if(!found.length)found=findSections(rows,questionGroups(query));
     $('search-count').textContent=found.length?found.length+' 个相关段落'+(found.length>60?' · 显示前 60 个':''):'没有找到匹配内容';
-    const results=found.slice(0,60).map(i=>{const a=link('',i.id,'search-item'),s=spaces.find(s=>s.key===i.spaceKey),v=s?.versions.find(v=>v.uid===i.editionUid);a.append(text('small',(s?s.title+' / '+v.version:'工作台帮助')+' / '+i.page));const title=text('strong');marked(title,i.title,terms);a.append(title);const at=Math.min(...terms.map(t=>i.text.toLocaleLowerCase().indexOf(t)).filter(n=>n>=0),i.text.length),start=Math.max(0,at-36),p=text('p');marked(p,(start?'…':'')+i.text.slice(start,start+150)+(i.text.length>start+150?'…':''),terms);a.append(p);a.addEventListener('click',()=>{$('search').value='';search();if(location.hash==='#'+i.id)route();});return a;});
+    const results=found.slice(0,60).map(i=>{const terms=i.terms;const a=link('',i.id,'search-item'),s=spaces.find(s=>s.key===i.spaceKey),v=s?.versions.find(v=>v.uid===i.editionUid);a.append(text('small',(s?s.title+' / '+v.version:'工作台帮助')+' / '+i.page));const title=text('strong');marked(title,i.title,terms);a.append(title);const at=Math.min(...terms.map(t=>i.text.toLocaleLowerCase().indexOf(t)).filter(n=>n>=0),i.text.length),start=Math.max(0,at-36),p=text('p');marked(p,(start?'…':'')+i.text.slice(start,start+150)+(i.text.length>start+150?'…':''),terms);a.append(p);a.addEventListener('click',()=>{$('search').value='';search();if(location.hash==='#'+i.id)route();});return a;});
     if(!results.length)results.push(text('p','试试其他关键词，或将范围切换为全部工作台。'));
     $('result-list').replaceChildren(...results);
   }

@@ -19,6 +19,9 @@ def run(scratch,native_fixtures=None):
         # Check the structured contract as well as individual diagnostic wording.
         assert report.get('read_only') is True
         assert report.get('engine_compatibility')=='not_verified'
+        if profile=='json-only':
+            assert report['status']=='json_syntax_passed' and report['errors']==0
+            return p.returncode,report
         assert report.get('schema_basis')=='authoring-subset-v0.2.0'
         assert report['errors']==sum(i['level']=='error' for i in report['issues'])
         assert report['warnings']==sum(i['level']=='warning' for i in report['issues'])
@@ -179,6 +182,49 @@ def run(scratch,native_fixtures=None):
                            'source_bytes_unchanged':unchanged,'source_sha256':hashlib.sha256(original).hexdigest(),
                            'report':report})
             if not ok: raise AssertionError('native saved fixture: '+name)
+    original_scripts=scripts
+    stable_skill=payload(Path(__file__).resolve().parents[1], 'stable')
+    if (stable_skill/'examples/make_scene.py').is_file():
+        scripts=stable_skill/'scripts'
+        def media_case(label, kind, props, exit_code, predicate, profile='auto'):
+            chapter=copy.deepcopy(base)
+            chapter['fragments'][0]['blocks']=[{'id':'media-block','type':kind,'props':props,'content':[]}]
+            case(label,chapter,exit_code,predicate,profile=profile)
+        for label, value in [('syntax','["sign"'),('object','{"target":"sign"}'),
+                             ('element','[3]'),('blank-name','[""]'),('raw-array',["sign"])]:
+            media_case('remove-target-'+label,'removeIllustration',{'illustrationTargetsJson':value},1,
+                       lambda r:r['errors']==1 and any('illustrationTargetsJson' in (i['location']+i['message']) for i in r['issues'] if i['level']=='error'))
+        for label, props in [('multi',{'illustrationTargetsJson':'["sign","lamp"]'}),('legacy',{}),
+                             ('empty-default',{'illustrationTargetsJson':''})]:
+            media_case('remove-valid-'+label,'removeIllustration',props,0,supported_chapter)
+        media_case('json-only-ignores-target-shape','removeIllustration',{'illustrationTargetsJson':'['},0,
+                   lambda r:r['errors']==0,profile='json-only')
+        media_case('clip-id-must-be-text','sound',{'audioClipId':[]},1,lambda r:r['errors']==1)
+        media_case('uri-only-sound','sound',{'uri':'bgm/test.wav','soundId':''},0,supported_chapter)
+        media_case('saved-clip-no-uri','sound',{'audioClipId':'clip'},0,
+                   lambda r:any(i.get('code')=='clip_uri_unverified' for i in r['issues']))
+        media_case('autosave-extra-fields-preserved','autoSave',{'disabled':False,'future':{}},0,
+                   lambda r:r['errors']==0 and any(i.get('code')=='autosave_runtime_unverified' for i in r['issues']))
+        target=scratch/'practice.json'
+        args=[sys.executable,'-B',str(stable_skill/'examples/make_scene.py'),'--image','image.png',
+              '--bgm','bgm/one.wav','--next-bgm','bgm/two.wav','--output',str(target)]
+        subprocess.run(args,check=True,capture_output=True)
+        original=target.read_bytes()
+        chapter=json.loads(original)
+        blocks=chapter['fragments'][0]['blocks']
+        types=[b['type'] for b in blocks]
+        joint=types.index('choiceEnd')+1
+        assert types[:2]==['showIllustration','sound']
+        assert types[joint:joint+4]==['updateIllustration','sound','autoSave','narration']
+        assert types[-3:]==['removeIllustration','narration','endChapter']
+        marker=blocks[0]['props']['illustrationId']
+        assert marker==blocks[joint]['props']['illustrationId'] and [marker]==json.loads(blocks[-3]['props']['illustrationTargetsJson'])
+        assert [b['props']['text'] for b in blocks if b['type']=='choiceOption']==['查看石桥','查看花园']
+        ids=[b['id'] for b in blocks]
+        assert len(ids)==len(set(ids)) and run_checker(target)[0]==0
+        assert subprocess.run(args,capture_output=True).returncode==1 and target.read_bytes()==original
+        checks.append({'name':'generated-scene-join-assets-identities-no-overwrite','passed':True})
+    scripts=original_scripts
     sdk=scratch/'sdk';sdk.mkdir()
     (sdk/'index.ts').write_text('export type Marker = number;','utf-8')
     (sdk/'constants.ts').write_text('export const SDK_VERSION = "1.21.0";','utf-8')
