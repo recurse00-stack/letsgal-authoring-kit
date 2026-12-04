@@ -89,6 +89,16 @@ def run(scratch, browser_path, contract_only=False):
         check('core-reader-context',page.locator('#space-switcher').input_value()=='core' and page.locator('#toc a').count()>0)
         page.locator('#search').fill('修订');page.locator('#search-scope').select_option('all')
         check('main-text-search',page.locator('.search-item').count()>0)
+        for question, heading in [('读档后黑白变彩色','3.5.0 的黑白读档复测'),
+                                  ('自动存档怎么开','怎样开启玩家自动存档'),
+                                  ('换背景音乐','怎样换曲，让两首背景音乐自然衔接')]:
+            page.locator('#search').fill(question)
+            first=page.locator('.search-item').first
+            check('question-'+question,heading in first.locator('strong').inner_text() and first.locator('mark').count()>0)
+            first.click()
+            expect(page.locator('.article:visible')).to_contain_text(heading)
+        page.locator('#search').fill('自动存档怎么开不存在的设备')
+        check('unrecognized-qualifier-is-required',page.locator('.search-item').count()==0)
         page.locator('#clear-search').click();page.keyboard.press('Control+k');check('keyboard-search',page.locator('#search').evaluate('(n)=>n===document.activeElement'))
         page.locator('#search').fill('根本没有的检索词abc123');check('empty-search','没有找到' in page.locator('#search-count').inner_text());page.keyboard.press('Escape')
         go('选择正式版或-beta');check('legacy-anchor',page.locator('#wiki02').is_visible())
@@ -105,6 +115,8 @@ def run(scratch, browser_path, contract_only=False):
         check('version-specific-sidebar',page.locator('#rail-chapters a[href^="#'+first_uid+'-"]').count()==2 and page.locator('#rail-chapters a[href^="#'+second_uid+'-"]').count()==0)
         page.locator('#space-start').click();page.wait_for_timeout(45)
         check('local-search-default',page.locator('#search-scope').input_value()=='current')
+        page.locator('#search').fill('读档后黑白变彩色')
+        check('question-search-stays-in-edition',page.locator('.search-item').count()==0)
         page.locator('#search').fill('合成雨幕参照');check('one-edition-search',page.locator('.search-item').count()==1)
         page.locator('#search-scope').select_option('all');check('global-search-all-visible-editions',page.locator('.search-item').count()==3)
         page.locator('.search-item').last.click();page.wait_for_timeout(45)

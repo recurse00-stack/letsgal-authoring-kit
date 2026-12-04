@@ -2,13 +2,17 @@
   "schema": 1,
   "owner": "letsgal-authoring-kit",
   "skill": "letsgal-authoring",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "channel": "stable",
   "profile_schema": 1,
   "files": [
     {
       "path": "agents/openai.yaml",
       "sha256": "b1de4a17e325e6cb66b7a0f5838a14e9a9eff62a3fdd64ebb9eb703dbce189d4"
+    },
+    {
+      "path": "examples/make_scene.py",
+      "sha256": "f88c44690d7c4f6c4b40ebbd6e3ccbf63c5086dd3e476d7662bff38d68c8854f"
     },
     {
       "path": "examples/选择练习.json",
@@ -52,7 +56,7 @@
     },
     {
       "path": "references/json.md",
-      "sha256": "12eced4020ee596f1845b0e546e2ed60dfc19b284ad5595e42352f01c69972b8"
+      "sha256": "a8d6c65fd88f5b6754ceb178d22e49340c1560a5a253133ca2e4bbd34d82d057"
     },
     {
       "path": "references/mcp-workflow.md",
@@ -76,7 +80,7 @@
     },
     {
       "path": "references/preview-and-build.md",
-      "sha256": "3709b737870f6480b05f59de8cac33a195a83ec4bad9b7a415ffdbb56486375c"
+      "sha256": "d2d91dd8de63b2323f2d8f5612869ebc353258675cdbe669530b971aee3812e2"
     },
     {
       "path": "references/production.md",
@@ -104,7 +108,7 @@
     },
     {
       "path": "references/studio-3-5.md",
-      "sha256": "9f68332b33ca9e8a58cb52e7dd617bc81f89e5171817568c0fc40c4c4a9e2bf9"
+      "sha256": "da027778d2e112057d80feeb0a26cb211e0c2a1081bf5ca7ad7b5b1fac5ecc23"
     },
     {
       "path": "references/studio-editor-ui.md",
@@ -120,11 +124,11 @@
     },
     {
       "path": "references/version-compatibility.md",
-      "sha256": "877c4ac3a599c81a174b04569ca075a7a4f1e3ad31d84fcc5561f518861f3e1a"
+      "sha256": "54ad080d5105a19bf94be16095aaac4e2bfcf2e12c0fe86138806a1b7acec0b1"
     },
     {
       "path": "scripts/check_project.py",
-      "sha256": "0220dc04fa9b2067b62c161ba2a2a92cdd0565f3c92fc04c018a925d59e8e75c"
+      "sha256": "ba4b6f53875f7ce80ae3e3bb385949acbcf77b01ca804e65b9dd7d69e0512066"
     },
     {
       "path": "scripts/inspect_version.py",
@@ -132,7 +136,7 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "cb58a3de9a306d58b76e9bf3d75e8cf618f9f13e578ad4e7a1ecdab199a31e9d"
+      "sha256": "8dc42ca495592c13b2f9c368a878ade00874e29e6d3558148ea62c8cb9cf7abe"
     },
     {
       "path": "templates/LETSGAL.example.md",
@@ -147,5 +151,5 @@
       "sha256": "2541584dc3943ebec9ba3689b9d6c02a9066208de2195409be6e6601a35a2084"
     }
   ],
-  "revision": "20261123-studio350"
+  "revision": "20261204-authoring351"
 }

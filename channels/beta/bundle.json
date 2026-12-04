@@ -128,7 +128,7 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "430730baf2b1c78d4e1c9b9e7514f8ccdd4727a8562a94c45f67afbda04b47fd"
+      "sha256": "9a066b5050c99762c0d716d39444f953bb8eb47d5fce27b7aa685da2316fb8cd"
     },
     {
       "path": "templates/LETSGAL.example.md",
@@ -143,5 +143,5 @@
       "sha256": "2541584dc3943ebec9ba3689b9d6c02a9066208de2195409be6e6601a35a2084"
     }
   ],
-  "revision": "20261123-authoring-docs"
+  "revision": "20261204-authoring351"
 }

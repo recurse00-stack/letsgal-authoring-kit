@@ -76,7 +76,7 @@ html{scroll-padding-top:calc(var(--topbar-height,73px) + 22px)}
  <label class="space-switch-label" for="space-switcher">切换资料空间</label><select id="space-switcher" aria-label="切换资料空间"><option value="home">工作台 · 全部资料</option></select>
  <div id="rail-version-wrap" hidden><label class="space-switch-label" for="reading-version">阅读版本</label><select id="reading-version" aria-label="阅读版本"></select></div>
  <p class="rail-label" id="rail-context">工作台</p><nav id="rail-chapters" class="rail-links" aria-label="当前空间目录"></nav>
- <div class="rail-foot"><span class="local-badge">● 本地资料 · 离线搜索</span><b>3.5.0 <span id="edition-state"></span></b><details class="build-details"><summary>版本详情</summary><code>20261123-studio350</code></details></div>
+ <div class="rail-foot"><span class="local-badge">● 本地资料 · 离线搜索</span><b>3.5.1 <span id="edition-state"></span></b><details class="build-details"><summary>版本详情</summary><code>20261204-authoring351</code></details></div>
 </aside>
 <div class="shell"><header class="topbar"><div class="crumb"><button type="button" class="quiet-btn menu-btn" id="menu-toggle" aria-controls="rail" aria-expanded="false" aria-label="展开导航">☰</button><div class="history-controls" aria-label="浏览记录"><button id="nav-back" class="quiet-btn" type="button" disabled aria-label="上一步：返回上一个界面">← 上一步</button><button id="nav-forward" class="quiet-btn" type="button" disabled aria-label="下一步：前进到后一个界面">下一步 →</button></div><span class="crumb-divider"> / </span><nav id="breadcrumb" aria-label="当前位置">主页</nav></div><div class="top-actions"><a class="quiet-btn" id="edit-personal" href="#personal-edit/requirements" hidden>编辑个人资料</a><button type="button" class="quiet-btn" id="load-library">预览资料</button><button type="button" class="quiet-btn" id="print-manual">打印全部</button></div></header>
 <main class="workspace" id="workspace">
@@ -98,7 +98,7 @@ html{scroll-padding-top:calc(var(--topbar-height,73px) + 22px)}
  <section id="personal-editor" class="workbench-ui" hidden><header class="view-heading"><div class="eyebrow">PERSONAL / EDITOR</div><h1>编辑我的个人包</h1><p>保存自己的长期要求、记忆和指南。</p></header><nav class="personal-tabs" aria-label="个人资料页面"><a href="#personal-edit/requirements">我的要求</a><a href="#personal-edit/memory">长期记忆</a><a href="#personal-edit/guide">我的指南</a></nav><p id="personal-mode"></p><details class="file-details"><summary>文件位置</summary><code id="personal-path"></code></details><div id="personal-conflict" hidden><h2>文件已在其他位置修改</h2><p>你的草稿保留在编辑区。请对照最新保存内容；需要采用最新版本时再载入。</p><pre id="personal-latest"></pre><button id="personal-merge" type="button" class="quiet-btn" hidden>已核对，继续编辑草稿</button></div><div class="personal-toolbar"><div class="personal-actions"><button id="personal-save" type="button" class="start-reading" disabled>保存</button><button id="personal-cancel" type="button" class="quiet-btn" disabled>取消修改</button><button id="personal-reload" type="button" class="quiet-btn" disabled>载入已保存内容</button><span id="personal-dirty"></span></div><p id="personal-status" role="status" aria-live="polite"></p></div><div class="editor-view-switch" role="group" aria-label="编辑器视图"><button type="button" class="quiet-btn" id="editor-show-source" aria-pressed="true" aria-controls="editor-source">编辑</button><button type="button" class="quiet-btn" id="editor-show-preview" aria-pressed="false" aria-controls="editor-preview">预览</button></div><div class="personal-editor-grid" data-view="source"><label class="editor-source" id="editor-source">Markdown 正文<textarea id="personal-content" spellcheck="false" aria-label="个人资料 Markdown 正文" disabled></textarea></label><section class="editor-preview" id="editor-preview"><h2>预览</h2><div id="personal-preview" class="personal-preview-body"></div></section></div></section>
  <section id="unavailable-view" class="empty workbench-ui" hidden><h1>这份资料当前无法阅读</h1><p>资料可能尚未接入，或已在包管理中隐藏。可以核对展示设置，或返回主页选择其他指南。</p><a href="#packages">查看包管理 →</a></section>
  <div id="reader-view"><a class="reader-back workbench-ui" id="reader-back" href="#main">← 返回指南首页</a><div class="reader-wrap"><div class="all-articles" id="articles"><article class="article" id="guide-home" data-area="main" data-source="MANUAL.md"><h1 id="guide-home--letsgal-创作-wiki-工作台">LetsGal 创作 Wiki 工作台</h1>
-<p><strong>3.5.0 / 20261123-studio350</strong>。Stable 载荷 3.5.0 面向 Studio 3.5 正式系列，兼容 3.0 正式系列；Beta 载荷 2.9.2 面向 2.9 Beta，保留 2.8 Beta 兼容路线。前两位随主要目标系列，第三位由本项目用于修订。本包帮助 AI 按任务制作并核对工程；Skill 安装不包含引擎或 MCP。</p>
+<p><strong>3.5.1 / 20261204-authoring351</strong>。Stable 载荷 3.5.1 面向 Studio 3.5 正式系列，兼容 3.0 正式系列；Beta 载荷 2.9.2 面向 2.9 Beta，保留 2.8 Beta 兼容路线。前两位随主要目标系列，第三位由本项目用于修订。本包帮助 AI 按任务制作并核对工程；Skill 安装不包含引擎或 MCP。</p>
 <h2 id="guide-home--总工作台与资料空间">总工作台与资料空间</h2>
 <p><a href="#home">打开离线工作台</a>。首页提供“主体／Skill Wiki／个性化”三个模块，也可直接搜索全部正文。主体放主 Skill 手册，Skill Wiki 放插件及功能型附属资料，个性化先提供“我的个人包”，再提供其他个人资料与可选创作参考。主 Skill 与其他指南共用相同的阅读布局。</p>
 <p>进入一份指南后，侧栏显示该空间当前阅读版本的目录。通过侧栏顶部切换模块或指南，点击“主页”回到总览；顶部“上一步／下一步”沿实际浏览记录返回与前进。每个空间有自己的首页、导览分组和正文目录；多版本资料在空间内选择阅读版本。</p>
@@ -129,7 +129,7 @@ html{scroll-padding-top:calc(var(--topbar-height,73px) + 22px)}
 <p>LetsGal Authoring Kit 是给 AI 使用的创作指南，帮助它选择接口、保留已有内容并检查结果。它不包含 LetsGal Studio、AI 模型或 MCP 服务。你仍在自己的 AI 工具中提出需求，在 Studio 中查看作品。</p>
 <h2 id="wiki01--准备什么">准备什么</h2>
 <p>准备完整解压的本包、能够访问本地文件的 AI 工具，以及作品的备份。只讨论故事可以暂不连接 Studio；实际修改工程还需<a href="#wiki02">确认版本、工程与 MCP</a>。Windows 安装器使用 PowerShell 5.1 或 7，可直接安装 Skill。版本检查脚本需要 Python 3.9+，带资料挂载和包管理的本机工作台需要 Python 3.10+。</p>
-<p>本包版本为 <strong>3.5.0 / 20261123-studio350</strong>。Stable 对应 Studio <strong>3.5 正式系列，兼容 3.0 正式系列</strong>，Beta 对应 <strong>2.9 Beta 系列</strong>并兼容 <strong>2.8 Beta 系列</strong>。Skill 前两位与主要适配的引擎系列对齐，第三位用于本项目修订。当前 Stable 载荷为 3.5.0，Beta 为 2.9.2（保留 2.8 Beta 兼容路线）；安装器显示所选载荷的版本。完整安装包从 <a href="https://github.com/recurse00-stack/letsgal-authoring-kit/releases">GitHub Release 附件</a>取得。</p>
+<p>本包版本为 <strong>3.5.1 / 20261204-authoring351</strong>。Stable 对应 Studio <strong>3.5 正式系列，兼容 3.0 正式系列</strong>，Beta 对应 <strong>2.9 Beta 系列</strong>并兼容 <strong>2.8 Beta 系列</strong>。Skill 前两位与主要适配的引擎系列对齐，第三位用于本项目修订。当前 Stable 载荷为 3.5.1，Beta 为 2.9.2（保留 2.8 Beta 兼容路线）；安装器显示所选载荷的版本。完整安装包从 <a href="https://github.com/recurse00-stack/letsgal-authoring-kit/releases">GitHub Release 附件</a>取得。</p>
 <h2 id="wiki01--安装一次">安装一次</h2>
 <ol>
 <li>
@@ -175,12 +175,12 @@ html{scroll-padding-top:calc(var(--topbar-height,73px) + 22px)}
 <tbody>
 <tr>
 <td>3.5.x 正式版</td>
-<td>Stable 3.5.0</td>
+<td>Stable 3.5.1</td>
 <td>3.5 功能与当前宿主参考</td>
 </tr>
 <tr>
 <td>3.0.x 正式版</td>
-<td>Stable 3.5.0 的兼容路线</td>
+<td>Stable 3.5.1 的兼容路线</td>
 <td>原 3.0 系列资料与验证范围</td>
 </tr>
 <tr>
@@ -206,7 +206,7 @@ html{scroll-padding-top:calc(var(--topbar-height,73px) + 22px)}
 </tbody>
 </table></div>
 <p>开工检查只在首次工程操作时静默进行，同一实例和任务复用；发现升级、热更、重连或接口差异时才重新核对。不会每轮对话联网查更新，纯讨论不触发。</p>
-<p>本包编号从 <strong>3.0.0</strong> 起按引擎系列组织：前两位表示主要适配系列，第三位用于 Skill 自身修复、小功能和同系列适配。当前 Stable 为 3.5.0，Beta 为 2.9.2，并保留 2.8 Beta 兼容路线。</p>
+<p>本包编号从 <strong>3.0.0</strong> 起按引擎系列组织：前两位表示主要适配系列，第三位用于 Skill 自身修复、小功能和同系列适配。当前 Stable 为 3.5.1，Beta 为 2.9.2，并保留 2.8 Beta 兼容路线。</p>
 <p>开工比较前两位与实际发行身份。同为 3.0 正式系列时，3.0.0、3.0.1 和不同界面热修复可直接使用对应资料；无需专门查询补丁号或哈希。运行版本为 3.0.0、更新设置选择 Beta 时，仍选 Stable；正式版与 <code>-beta</code> 的实际身份分别处理。</p>
 <p>主次版本超出维护／兼容范围，或实际发行身份不匹配时，AI 暂停目标执行并向当前使用者说明差异、请求本次范围许可。系列和身份未变即可复用，补丁变化不单独重新询问。来源冲突或连错工程先核对目标。</p>
 <p>切换 Skill 不会切换或更新引擎。同一个技能目录只安装一份同名入口；不同版本的作品可以使用各自项目范围，但要核对 AI 的发现优先级。</p>
@@ -260,37 +260,71 @@ python &quot;channels/beta/skills/letsgal-authoring/scripts/inspect_version.py&q
 <p>可用参数还包括 <code>--studio-exe</code>、<code>--project-version</code>、<code>--channel</code>、<code>--sdk</code>；项目参数只填明确固定的目标引擎版本。<code>reference_selected</code>／退出码 0 表示选到资料；<code>UNKNOWN</code>／退出码 2 表示缺失、冲突或未登记。资料路由结果与工程操作准入结果分别读取。</p>
 <p>下一步：<a href="#wiki03">剧情练习</a>。需要换载荷见<a href="#wiki08">更新与恢复</a>。</p></article><article class="article" id="wiki03" data-area="main" data-source="docs/wiki/03-story.md"><a class="legacy-anchor" id="让-ai-完成一次修改"></a><a class="legacy-anchor" id="从选择练习走完一个最小完整案例"></a><a class="legacy-anchor" id="本例的必要字段"></a><a class="legacy-anchor" id="选择赋值怎样检查"></a><a class="legacy-anchor" id="常见任务怎么提"></a><a class="legacy-anchor" id="main-调用及循环按完整宿主版本区分"></a><h1 id="wiki03--3-一次完整的剧情修改与分支练习">3. 一次完整的剧情修改与分支练习</h1>
 <h2 id="wiki03--准备什么">准备什么</h2>
-<p>使用独立练习工程或作品中的获准测试章，先确认版本、工程身份及覆盖章节的恢复点。以下新建练习面向 <strong>3.0／2.9</strong> 的嵌套选项；2.8 让 AI 按该版的 branch／结果片段结构实现相同行为，不直接复制嵌套标记。</p>
+<p>使用独立练习工程或作品中的获准测试章，先确认版本、工程身份及覆盖章节的恢复点。以下新建练习面向 <strong>3.5／3.0 正式版和 2.9 Beta</strong> 的嵌套选项；2.8 让 AI 按该版的 branch／结果片段结构实现相同行为，不直接复制嵌套标记。</p>
 <h2 id="wiki03--从一句话到两个选择">从一句话到两个选择</h2>
 <p>先发出完整目标：</p>
 <blockquote>
-<p>在独立练习章新建“车站选择”。先显示“列车即将出发。”，给出“问路”和“候车”两个选项。选“问路”显示“站务员指向二号站台。”，选“候车”显示“你坐到长椅上。”。两条路线结束后都回到“广播再次响起。”。不改原有章的入口和顺序，告诉我怎样从本练习开头预览。</p>
+<p>用随包《选择练习》在独立练习章做一场路口戏。先问“路口竖着两块路牌。你准备先查看哪一边？”。“查看石桥”只看见桥栏的划痕，“查看花园”只看见门旁的伞。两路都回到同一句旁白。请核对本工程的章和片段 ID，保留原入口、顺序，告诉我从哪里预览。</p>
 </blockquote>
-<p>AI 应先取正式章／片段 ID，再按当前宿主能创建的结构写入。3.0／2.9 通常把选项正文放在同一片段的嵌套菜单内；配对标记分别界定两条互斥路线的正文。完整 JSON 示例分别在 <a href="channels/stable/skills/letsgal-authoring/examples/选择练习.json">Stable 样例</a>和 <a href="channels/beta/skills/letsgal-authoring/examples/选择练习.json">Beta 样例</a>，可用来核对结构；写入时保留作品已有配置。</p>
+<p>AI 应先取正式章／片段 ID，再按当前宿主能创建的结构写入。这三个系列通常把选项正文放在同一片段的嵌套菜单内；配对标记分别界定两条互斥路线的正文。完整 JSON 示例分别在 <a href="channels/stable/skills/letsgal-authoring/examples/选择练习.json">Stable 样例</a>和 <a href="channels/beta/skills/letsgal-authoring/examples/选择练习.json">Beta 样例</a>，可用来核对结构；写入时保留作品已有配置。</p>
 <p>预期剧情：</p>
-<pre><code class="language-text">列车即将出发。
-  问路 → 站务员指向二号站台。
-  候车 → 你坐到长椅上。
-两条路线均继续：广播再次响起。
+<pre><code class="language-text">路口竖着两块路牌。你准备先查看哪一边？
+  查看石桥 → 桥栏上留着一道新划痕。
+  查看花园 → 花园门旁放着一把尚未收起的伞。
+两路汇合 → 记下观察结果后，你回到了路口。
 </code></pre>
+<p>随包样例在石桥路线里还示范了一个恒真的条件和空的 else。花园路线直接显示旁白。共同尾句位于选择组之后。</p>
 <h2 id="wiki03--怎样核对">怎样核对</h2>
 <ol>
 <li>查看改动摘要：新增了哪个章、片段，原有入口是否保持。</li>
 <li>确认写后从 Studio 读回，选项、两段结果和共同尾句都在；结构校验没有未处理错误。</li>
-<li>从练习开头选“问路”，应只出现问路结果，再到共同尾句。</li>
-<li>重新从开头选“候车”，应只出现候车结果，再到共同尾句。分别记录两条路线的结果。</li>
+<li>从练习开头选“查看石桥”，应只出现划痕，再到共同尾句。</li>
+<li>重新从开头选“查看花园”，应只出现雨伞，再到共同尾句。分别记录两条路线的结果。</li>
 </ol>
 <p>选项出现但无结果时，核本版结构的目标 ID 或路线边界；两路混播时核菜单结束标记及尾句位置。根据读回的结构做局部修正。</p>
 <h2 id="wiki03--再做一次局部改字">再做一次局部改字</h2>
+<p>练习 JSON 的花园旁白为纯文本。要练习带配音的改字，先在独立练习章给该行设置一种文字样式并绑定一条已有录音，保存，记下行 ID、样式与原声绑定。</p>
 <blockquote>
-<p>只把“你坐到长椅上。”改成“你坐在窗边的长椅上。”。保留这行原有的颜色、粗体、ID、语音与其他字段；展示改前改后，并读回确认。</p>
+<p>只把“花园门旁放着一把尚未收起的伞。”中的“门旁”改为“门边”。保留该行 ID、原有文字样式、原声及逐语言覆盖。读回改动前后，试听花园路线，再从石桥一路走到共同尾句。</p>
 </blockquote>
 <p>AI 应在原富文本内只改对应文字。行 ID 关联翻译或音频，不能为改一句话重建整行。旧配音绑定可以保留，但台词改变后应提示录音可能不再匹配，是否重录由本次需求决定。</p>
 <h2 id="wiki03--加条件时怎样提出需求">加条件时怎样提出需求</h2>
 <blockquote>
-<p>在练习里用现有布尔变量 hasTicket 决定提示：true 显示“请进站”，否则显示“请先买票”。先核实变量确实存在、类型和作用域，不擅自更名或建立同名变量。</p>
+<p>把石桥路线的恒真条件换成练习工程已有的布尔变量。先核实变量名、类型和作用域。为真时保留“桥栏上留着一道新划痕。”，否则显示“桥栏上什么也没有。”。分别设置真、假重走石桥，再确认花园路线照常。</p>
 </blockquote>
 <p>预期条件分支互斥；最终 else 没有额外条件。检查变量初值、修改位置和两条结果，而不只看代码格式。旧版 branch、if 与普通片段调用有各自的返回和跨章规则：3.0 的旧 branch 可按契约调用唯一启用的跨章片段，普通 call 与 Beta 仍按各自版本契约使用。</p>
+<h2 id="wiki03--把同一场戏做出演出studio-35">把同一场戏做出演出（Studio 3.5）</h2>
+<p>在独立测试工程导入一张路牌图和两首容易分辨的 BGM。使用 Studio 实际保存的图片路径与两条 BGM URI，复制下面的命令，替换三个资源参数和输出路径。在完整包根执行会生成一个新章节 JSON；每次生成都分配新 ID，输出位置须是练习目录中的新文件。</p>
+<pre><code class="language-powershell">python &quot;channels/stable/skills/letsgal-authoring/examples/make_scene.py&quot; --image &quot;&lt;已导入图片路径&gt;&quot; --bgm &quot;&lt;第一首 BGM URI&gt;&quot; --next-bgm &quot;&lt;第二首 BGM URI&gt;&quot; --output &quot;&lt;练习目录中的新章节.json&gt;&quot;
+</code></pre>
+<p>先用下节检查器检查生成文件，再让 AI 把该章的块写入获准的独立练习章，读回 ID 和资源引用。工程原有入口和调度保持原样。需要剪辑时在音频编辑器保存片段，用该工程读回的剪辑 ID、资源 ID 及生成文件 URI 替换第二首曲目的绑定。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>走到哪里</th>
+<th>作者检查什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>路口开场</td>
+<td>路牌出现在左侧，第一首 BGM 开始。分别选石桥和花园，只看到所选路线的旁白。</td>
+</tr>
+<tr>
+<td>回到路口</td>
+<td>路牌移到右侧，同一轨换第二首 BGM，过渡 1600 毫秒。两路都会经过同一个自动存档块。</td>
+</tr>
+<tr>
+<td>路牌熄灯</td>
+<td>路牌退场。启用游戏自动存档后，从调试运行自然推进到这里，打开游戏的读档页，核对首格保存的对白，读回后继续。</td>
+</tr>
+<tr>
+<td>改一句话</td>
+<td>按上面的花园旁白练习，在已经保存的同一章上改字。重新生成会得到另一组 ID。</td>
+</tr>
+</tbody>
+</table></div>
+<p>图片路径、音频剪辑和游戏自动存档的设置与验证见<a href="#wiki04">舞台与配音</a>。3.0 和 Beta 可单独完成前面的剧情练习。</p>
 <h2 id="wiki03--查阅结构检查器">查阅：结构检查器</h2>
 <p>在完整包根运行（其他工作目录改用脚本绝对路径）：</p>
 <pre><code class="language-powershell">python &quot;channels/stable/skills/letsgal-authoring/scripts/check_project.py&quot; &quot;&lt;章节或工程绝对路径&gt;&quot;
@@ -337,6 +371,10 @@ python &quot;channels/stable/skills/letsgal-authoring/scripts/check_project.py&q
 </tbody>
 </table></div>
 <p>同一工程在剧本的局部预览中查到空自动槽。验证玩家实际能读到哪个档时，进入调试运行，记下槽位显示的对白，再核对读回后的变量。<a href="#wiki07--studio-350-grayscale">动态片段的黑白读档对照</a></p>
+<h3 id="wiki04--怎样开启玩家自动存档">怎样开启玩家自动存档</h3>
+<p>在「个性化 → 项目设置 → 游戏系统 → 存档设置」打开「游戏自动存档」。把自动存档块放在两路汇合之后、共同旁白之前。进入调试运行，自然推进到下一句再读首格。后续自动点会覆盖这格。编辑器定时保存仅保存正在写的剧本。</p>
+<h3 id="wiki04--怎样换曲让两首背景音乐自然衔接">怎样换曲，让两首背景音乐自然衔接</h3>
+<p>让两首曲子先后使用同一 BGM 轨，在第二首上打开交替过渡，例如设为 1600 毫秒。走过汇合点，听旧声变弱、新声变强；若用了保存的剪辑，还要听长度和剪口。<a href="#wiki03">路口练习</a></p>
 <h2 id="wiki04--准备什么">准备什么</h2>
 <p>准备已获准使用的角色、背景和音频，说明目标章节、效果及目标语言。先核实际资源 ID／路径；配置存在、剧情引用和实际播放是三个检查点。删除素材前还要核引用和备份。</p>
 <h2 id="wiki04--让角色完成一段演出">让角色完成一段演出</h2>
@@ -918,7 +956,7 @@ python maintenance/build_workbench.py --user-area &quot;&lt;实际用户区&gt;&
 <p>安装和更新保留已有选择，切版不自动启用。新式包和旧包适配采用同一管理入口，文件保留在各自版本目录。具体操作见<a href="#wiki10--管理一个包">包管理</a>。</p></article></div><nav class="toc workbench-ui" id="toc" aria-label="本页内容"></nav></div></div>
  <noscript><p class="noscript">当前浏览器未运行页面脚本。以下正文仍可完整阅读、Ctrl+F 查找和打印；资料空间与本地搜索需要允许本页面的脚本。</p></noscript>
  <footer class="page-footer"><span>LetsGal · 创作资料工作台</span><span><a href="#home">工作台</a> · <a href="#help">使用帮助</a></span></footer>
-</main></div><input id="library-file" type="file" accept=".json,application/json" hidden><script id="wiki-data" type="application/json">{"schema": 1, "version": "3.5.0", "revision": "20261123-studio350", "core_navigation": {"intro": "从安装和连接开始，按制作任务查找剧情、演出、UI 与扩展的实现方法。", "start": "wiki01", "groups": [{"title": "开始使用", "summary": "装好 Skill，确认版本并连接正确的工程。", "documents": ["wiki01", "wiki02"]}, {"title": "制作与修改", "summary": "从需求到可核对的剧情、演出和界面。", "documents": ["wiki03", "wiki04", "wiki05"]}, {"title": "偏好与维护", "summary": "个人约定、异常处理、更新和恢复。", "documents": ["wiki06", "wiki07", "wiki08"]}, {"title": "查阅", "documents": ["guide-home"]}]}, "pages": [{"id": "guide-home", "area": "main", "title": "LetsGal 创作 Wiki 工作台", "summary": "总目录与快速开始", "source": "MANUAL.md"}, {"id": "wiki01", "area": "main", "title": "入门、安装与确认 AI 实际读取", "summary": "安装一次，确认 AI 实际读取", "source": "docs/wiki/01-start.md"}, {"id": "wiki02", "area": "main", "title": "Stable／Beta、工程身份与 MCP", "summary": "完整版本、工程身份与 MCP 连接", "source": "docs/wiki/02-connection.md"}, {"id": "wiki03", "area": "main", "title": "一次完整的剧情修改与分支练习", "summary": "双选项练习、局部改字与条件分支", "source": "docs/wiki/03-story.md"}, {"id": "wiki04", "area": "main", "title": "舞台、演出、多语言与配音", "summary": "立绘、演出段、多语言与配音", "source": "docs/wiki/04-performance.md"}, {"id": "wiki05", "area": "main", "title": "UI、数据和扩展选型", "summary": "按用途选择 UI、数据与扩展", "source": "docs/wiki/05-ui-data.md"}, {"id": "wiki06", "area": "personal", "title": "我的个人包与作品约定", "summary": "跨作品偏好与当前作品规则", "source": "docs/wiki/06-personal.md"}, {"id": "wiki07", "area": "main", "title": "排错、精确恢复与自测问题历史", "summary": "核对异常、精确恢复与项目自测历史", "source": "docs/wiki/07-recovery.md"}, {"id": "wiki08", "area": "main", "title": "更新、切换、卸载与备份恢复", "summary": "切换、卸载、参数与备份恢复", "source": "docs/wiki/08-maintenance.md"}, {"id": "wiki09", "area": "skills", "title": "插件 Skill Wiki", "summary": "建立、读取与接入匹配版本的插件指南", "source": "docs/wiki/09-plugin-wiki.md"}, {"id": "wiki10", "area": "skills", "title": "接入我的资料与包管理", "summary": "将插件手册、创作参考和个人资料接入工作台", "source": "docs/wiki/10-workbench-interface.md"}, {"id": "wiki11", "area": "references", "title": "创作参考", "summary": "选择、暂停与按需读取可选方法包", "source": "docs/wiki/11-creation-references.md"}], "library": {"schema": 1, "kind": "letsgal-wiki-library", "items": []}, "local": false}</script><script>/**
+</main></div><input id="library-file" type="file" accept=".json,application/json" hidden><script id="wiki-data" type="application/json">{"schema": 1, "version": "3.5.1", "revision": "20261204-authoring351", "core_navigation": {"intro": "从安装和连接开始，按制作任务查找剧情、演出、UI 与扩展的实现方法。", "start": "wiki01", "groups": [{"title": "开始使用", "summary": "装好 Skill，确认版本并连接正确的工程。", "documents": ["wiki01", "wiki02"]}, {"title": "制作与修改", "summary": "从需求到可核对的剧情、演出和界面。", "documents": ["wiki03", "wiki04", "wiki05"]}, {"title": "偏好与维护", "summary": "个人约定、异常处理、更新和恢复。", "documents": ["wiki06", "wiki07", "wiki08"]}, {"title": "查阅", "documents": ["guide-home"]}]}, "pages": [{"id": "guide-home", "area": "main", "title": "LetsGal 创作 Wiki 工作台", "summary": "总目录与快速开始", "source": "MANUAL.md"}, {"id": "wiki01", "area": "main", "title": "入门、安装与确认 AI 实际读取", "summary": "安装一次，确认 AI 实际读取", "source": "docs/wiki/01-start.md"}, {"id": "wiki02", "area": "main", "title": "Stable／Beta、工程身份与 MCP", "summary": "完整版本、工程身份与 MCP 连接", "source": "docs/wiki/02-connection.md"}, {"id": "wiki03", "area": "main", "title": "一次完整的剧情修改与分支练习", "summary": "双选项练习、局部改字与条件分支", "source": "docs/wiki/03-story.md"}, {"id": "wiki04", "area": "main", "title": "舞台、演出、多语言与配音", "summary": "立绘、演出段、多语言与配音", "source": "docs/wiki/04-performance.md"}, {"id": "wiki05", "area": "main", "title": "UI、数据和扩展选型", "summary": "按用途选择 UI、数据与扩展", "source": "docs/wiki/05-ui-data.md"}, {"id": "wiki06", "area": "personal", "title": "我的个人包与作品约定", "summary": "跨作品偏好与当前作品规则", "source": "docs/wiki/06-personal.md"}, {"id": "wiki07", "area": "main", "title": "排错、精确恢复与自测问题历史", "summary": "核对异常、精确恢复与项目自测历史", "source": "docs/wiki/07-recovery.md"}, {"id": "wiki08", "area": "main", "title": "更新、切换、卸载与备份恢复", "summary": "切换、卸载、参数与备份恢复", "source": "docs/wiki/08-maintenance.md"}, {"id": "wiki09", "area": "skills", "title": "插件 Skill Wiki", "summary": "建立、读取与接入匹配版本的插件指南", "source": "docs/wiki/09-plugin-wiki.md"}, {"id": "wiki10", "area": "skills", "title": "接入我的资料与包管理", "summary": "将插件手册、创作参考和个人资料接入工作台", "source": "docs/wiki/10-workbench-interface.md"}, {"id": "wiki11", "area": "references", "title": "创作参考", "summary": "选择、暂停与按需读取可选方法包", "source": "docs/wiki/11-creation-references.md"}], "library": {"schema": 1, "kind": "letsgal-wiki-library", "items": []}, "local": false}</script><script>/**
  * marked v18.2.0 - a markdown parser
  * Copyright (c) 2018-2026, MarkedJS. (MIT License)
  * Copyright (c) 2011-2018, Christopher Jeffrey. (MIT License)
@@ -1281,13 +1319,60 @@ if(__exports != exports)module.exports = exports;return module.exports}));
     const folded=value.toLocaleLowerCase();let cursor=0;
     while(cursor<value.length){let at=value.length,len=0;for(const t of terms){const found=folded.indexOf(t,cursor);if(found>=0&&found<at){at=found;len=t.length;}}container.append(document.createTextNode(value.slice(cursor,at)));if(!len)break;container.append(text('mark',value.slice(at,at+len)));cursor=at+len;}
   }
+  // Literal search takes priority. Expand author vocabulary only if it has no hits in this scope.
+  const searchConcepts = [
+    ['背景音乐', 'bgm', '背景乐', '配乐'],
+    ['换曲', '切换音乐', '更换音乐', '换音乐', '交替过渡', '切换', '更换', '换'],
+    ['自动存档', '自动档', '自动槽', 'autosave'],
+    ['开启', '打开', '启用', '设置', '开'],
+    ['读档', '读取存档', '载入存档'],
+    ['黑白', '灰度', 'grayscale'],
+    ['彩色', '原色'],
+    ['插图', '插画'],
+    ['退场', '移除', '消失']
+  ];
+  const searchVocabulary = new Map();
+  for (const group of searchConcepts) {
+    for (const word of group) searchVocabulary.set(word, group);
+  }
+  const questionParts = /(怎么才能|怎么样|为什么|如何|怎么|哪儿|哪里|之后|以后|变成|变回|变|后|了|的|吗|呢|[\s，。？！、,.?!]+)/;
+  const vocabularyPattern = new RegExp('(' + [...searchVocabulary.keys()].sort((a,b)=>b.length-a.length).join('|') + ')', 'g');
+  function questionGroups(query) {
+    const parts=query.toLocaleLowerCase().split(vocabularyPattern).filter(Boolean);
+    if(!parts.some(p=>searchVocabulary.has(p)))return [];
+    const groups=[];
+    for(const part of parts){
+      const concept=searchVocabulary.get(part);
+      if(concept){if(!groups.includes(concept))groups.push(concept);continue;}
+      // Unrecognized words remain required, so a specific question cannot silently widen.
+      for(const word of part.split(questionParts)){
+        if(word && !questionParts.test(word))groups.push([word]);
+      }
+    }
+    return groups;
+  }
+  function findSections(rows, groups) {
+    if(!groups.length)return [];
+    const found=[];
+    for(const row of rows){
+      const matches=groups.map(group=>group.filter(t=>(group.length===1||t.length>1)&&row.fold.includes(t)));
+      if(matches.some(group=>!group.length))continue;
+      const title=row.title.toLocaleLowerCase();
+      const score=matches.filter(group=>group.some(t=>title.includes(t))).length;
+      found.push({...row,terms:matches.flat(),score});
+    }
+    return found.sort((a,b)=>b.score-a.score);
+  }
+
   function search(){
     const query=$('search').value.trim().slice(0,120),scope=$('search-scope').value;show('clear-search',!!query);show('search-results',!!query);
     if(!query){$('result-list').replaceChildren();return;}
-    const terms=[...new Set(query.toLocaleLowerCase().split(/\s+/).filter(Boolean))];
-    const found=index.filter(i=>(scope==='all'||scope==='current'&&i.editionUid===context.edition?.uid||moduleOf(i.area)===scope)&&terms.every(t=>i.fold.includes(t))).map(i=>({...i,score:terms.reduce((n,t)=>n+(i.title.toLocaleLowerCase().includes(t)?5:0),0)})).sort((a,b)=>b.score-a.score);
+    const rows=index.filter(i=>scope==='all'||scope==='current'&&i.editionUid===context.edition?.uid||moduleOf(i.area)===scope);
+    const words=[...new Set(query.toLocaleLowerCase().split(/\s+/).filter(Boolean))];
+    let found=findSections(rows,words.map(t=>[t]));
+    if(!found.length)found=findSections(rows,questionGroups(query));
     $('search-count').textContent=found.length?found.length+' 个相关段落'+(found.length>60?' · 显示前 60 个':''):'没有找到匹配内容';
-    const results=found.slice(0,60).map(i=>{const a=link('',i.id,'search-item'),s=spaces.find(s=>s.key===i.spaceKey),v=s?.versions.find(v=>v.uid===i.editionUid);a.append(text('small',(s?s.title+' / '+v.version:'工作台帮助')+' / '+i.page));const title=text('strong');marked(title,i.title,terms);a.append(title);const at=Math.min(...terms.map(t=>i.text.toLocaleLowerCase().indexOf(t)).filter(n=>n>=0),i.text.length),start=Math.max(0,at-36),p=text('p');marked(p,(start?'…':'')+i.text.slice(start,start+150)+(i.text.length>start+150?'…':''),terms);a.append(p);a.addEventListener('click',()=>{$('search').value='';search();if(location.hash==='#'+i.id)route();});return a;});
+    const results=found.slice(0,60).map(i=>{const terms=i.terms;const a=link('',i.id,'search-item'),s=spaces.find(s=>s.key===i.spaceKey),v=s?.versions.find(v=>v.uid===i.editionUid);a.append(text('small',(s?s.title+' / '+v.version:'工作台帮助')+' / '+i.page));const title=text('strong');marked(title,i.title,terms);a.append(title);const at=Math.min(...terms.map(t=>i.text.toLocaleLowerCase().indexOf(t)).filter(n=>n>=0),i.text.length),start=Math.max(0,at-36),p=text('p');marked(p,(start?'…':'')+i.text.slice(start,start+150)+(i.text.length>start+150?'…':''),terms);a.append(p);a.addEventListener('click',()=>{$('search').value='';search();if(location.hash==='#'+i.id)route();});return a;});
     if(!results.length)results.push(text('p','试试其他关键词，或将范围切换为全部工作台。'));
     $('result-list').replaceChildren(...results);
   }
