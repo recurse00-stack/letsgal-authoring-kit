@@ -2,13 +2,13 @@
   "schema": 1,
   "owner": "letsgal-authoring-kit",
   "skill": "letsgal-authoring",
-  "version": "2.9.2",
+  "version": "2.9.3",
   "channel": "beta",
   "profile_schema": 1,
   "files": [
     {
       "path": "agents/openai.yaml",
-      "sha256": "8c4159ac5dfe14811bd893b9396fb53ddb64a5bc85a070260dda3b54f7c9a5fe"
+      "sha256": "9b82a16c1407a7ffacd70046a928b8ab2c535a3f916a947f216433dae5b3f408"
     },
     {
       "path": "examples/选择练习.json",
@@ -52,15 +52,15 @@
     },
     {
       "path": "references/json.md",
-      "sha256": "e81bf7fffe6237d58a5c434b0abf9cf14d65d92e99298c441da7765451fe01fc"
+      "sha256": "3b4b1073f6824530a6da4533cc38ebe3ac1ee9f62c7906319d29aaca5b55d5f8"
     },
     {
       "path": "references/mcp-workflow.md",
-      "sha256": "4471b2cbcd6a9264492a7fc9340a8ace1e1b85b8a2106477b3a4e884e9aa033f"
+      "sha256": "c0c4f77481007bf986e93fa3db3dc157ab4dd71f07bcb099463a91d54cc6e40a"
     },
     {
       "path": "references/package-management.md",
-      "sha256": "81eb23ca5c4b5eb326d8ed370af1ba9e655c2664bb82b739df8935fce9f2ef0e"
+      "sha256": "914f5c65d24165def6379766410a04441a0e9eace57cadd5bb478e97dc87524c"
     },
     {
       "path": "references/performance.md",
@@ -68,23 +68,23 @@
     },
     {
       "path": "references/plugin-skill-authoring.md",
-      "sha256": "1cd0a46e13c5053dd880f7af54f45d87abbaabe5e8cb2cac6657aab4394239c9"
+      "sha256": "988cc1952b6ce7eea6afb8ada1dbd43ee56a0cae7ee9acaa42af4cf8c44a2e84"
     },
     {
       "path": "references/plugin-skills.md",
-      "sha256": "8673893c831197209ddc3e696c9a36071219a0672f5967281ad7b6214d4dde28"
+      "sha256": "7d8c0dbd0d8282148ad20bb48d273a623a530afe410c06edeef71a48cfc212ed"
     },
     {
       "path": "references/preview-and-build.md",
-      "sha256": "d20d536f12e257fc6b000f20fed60ae175749effd9c15089474c649fcbee060c"
+      "sha256": "e4445de02e03ff7750287e2d1034565bca712a9c35937ad9cf52819aee9f155b"
     },
     {
       "path": "references/production.md",
-      "sha256": "aac3cda93918dd3eb5dab966175901ff28773f5106618c9d7cb30c1436c722fa"
+      "sha256": "33047ac9e6d8932ec6fadb8259f16536f7f41c53c1d51ad67e1d636be74ef205"
     },
     {
       "path": "references/research.md",
-      "sha256": "bb7f92ab17a20fd382cc73b553a9e3444b1b0b8845990d0ab7b1b1541046d894"
+      "sha256": "6212623bdba1e7915e3b7a276142c89f8ef5c378a95ce244846fd1fe51e89ca8"
     },
     {
       "path": "references/risk-notice.md",
@@ -92,7 +92,7 @@
     },
     {
       "path": "references/safety.md",
-      "sha256": "33481a08a53b32b6b56549f53b278f2360950957212eb2d15525056fb5b3d680"
+      "sha256": "6cf9e7f4b37a95832eb5fe9de4b262a7b9c9c66b0fe93d7b495c0cd2f59c8c55"
     },
     {
       "path": "references/stage-and-assets.md",
@@ -115,8 +115,16 @@
       "sha256": "7bd1958e4990d7276e2f99ae9d9ece46acf41f96602c33a8d657a1d6470e996a"
     },
     {
+      "path": "references/verification.md",
+      "sha256": "093997f5dd334897b2940e560f0c7ed280572ed05e02caef3ceb5979945f5d75"
+    },
+    {
       "path": "references/version-compatibility.md",
-      "sha256": "5e6c7a2f838be94678fcc8b94066b88a34c575e2917d2a4e0fed701cce5c4066"
+      "sha256": "84b34a7188ec8e16beb237dfe34fa9ad2ec844780b8a30a939f390c4fd6d854a"
+    },
+    {
+      "path": "scripts/check_edit.py",
+      "sha256": "65376850cfea4f7b2374d7dcec3936073772d47222cd84bb6f58441a064abfbb"
     },
     {
       "path": "scripts/check_project.py",
@@ -128,7 +136,7 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "9a066b5050c99762c0d716d39444f953bb8eb47d5fce27b7aa685da2316fb8cd"
+      "sha256": "f1c49b79259d60bbca53793f47714b5116f4011339e178b08dc979317e9e67d3"
     },
     {
       "path": "templates/LETSGAL.example.md",
@@ -143,5 +151,5 @@
       "sha256": "2541584dc3943ebec9ba3689b9d6c02a9066208de2195409be6e6601a35a2084"
     }
   ],
-  "revision": "20261204-authoring351"
+  "revision": "20261212-authoring352"
 }

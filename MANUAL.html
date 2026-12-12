@@ -1,122 +1,738 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LetsGal · 创作资料工作台</title><style>:root{color-scheme:light;--ink:#1b2d40;--muted:#617082;--line:#dfe6eb;--paper:#fff;--bg:#f4f6f8;--nav:#13283b;--accent:#087e8b;--soft:#e9f5f5;--gold:#bc8a36;--radius:16px;font:15px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
-*{box-sizing:border-box}html{scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--ink)}a{color:#087482;text-underline-offset:3px;text-decoration-thickness:1px;overflow-wrap:anywhere}button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #dbac50;outline-offset:3px}[hidden]{display:none!important}.skip{position:fixed;top:-80px;left:12px;z-index:100;background:white;padding:10px}.skip:focus{top:8px}
-.rail{position:fixed;inset:0 auto 0 0;width:254px;background:var(--nav);color:#e9f1f6;padding:29px 22px;display:flex;flex-direction:column;z-index:30;overflow:auto}.brand{display:flex;align-items:center;gap:12px;color:white;text-decoration:none}.brand-mark{width:39px;height:39px;display:grid;place-items:center;background:#2b5263;border:1px solid #547580;border-radius:11px;font-size:21px;font-weight:700}.brand strong{display:block;line-height:1.3;font-size:20px;letter-spacing:.3px}.brand small{display:block;color:#9fb4c5;font-size:10px;letter-spacing:1.5px;margin-top:5px}.rail-label{font-size:10px;letter-spacing:2px;color:#99b0c2;margin:39px 12px 12px}.areas{display:grid;gap:7px}.areas a{display:flex;gap:12px;align-items:center;color:#b8cbd8;text-decoration:none;padding:12px 14px;border-radius:9px;font-size:15px}.areas a span{font-size:11px;color:#92adbe}.areas a[aria-current=page]{background:#295065;color:white;box-shadow:inset 3px 0 #62b8b3}.areas a:hover{background:#203d51}.rail-links{display:grid;gap:13px;margin:0 13px}.rail-links a{color:#b8cbd8;font-size:13px;text-decoration:none}.rail-foot{margin-top:auto;padding:35px 12px 0;color:#9db3c4;font-size:11px}.rail-foot b{color:#d9e8f0;font-weight:500}.rail-foot .local-badge{display:block;color:#92d6c8;margin-bottom:8px}.shell{margin-left:254px}.topbar{height:73px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 36px;background:#ffffffed;position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}.crumb{color:var(--muted);font-size:12px}.crumb b{color:var(--ink);font-weight:500}.top-actions{display:flex;gap:8px}.quiet-btn{border:1px solid var(--line);background:white;border-radius:7px;padding:6px 12px;font-size:12px;color:var(--ink)}.menu-btn{display:none}.workspace{max-width:1480px;margin:auto;padding:34px 42px 70px}.hero{display:flex;justify-content:space-between;gap:30px;align-items:center;padding-bottom:22px}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:10px;font-weight:650;color:var(--accent);margin-bottom:10px}.hero h1{font-size:34px;line-height:1.4;letter-spacing:-.8px;margin:0 0 9px;font-weight:700}.hero p{margin:0;color:var(--muted);font-size:14px;max-width:650px}.edition{border-left:1px solid var(--line);padding-left:25px;min-width:165px;font-size:12px;color:var(--muted)}.edition strong{display:block;font-size:19px;color:var(--ink);font-weight:600}.edition small{font-size:11px}.searchbox{position:relative;display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid #cdd9df;border-radius:11px;padding:12px 15px;box-shadow:0 3px 13px #1b2d4005;margin-bottom:23px}.searchbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #087e8b15}.search-symbol{color:var(--accent);font-size:25px;line-height:1}.searchbox input{background:none;border:0;outline:none;flex:1;min-width:0;color:var(--ink);font-size:14px;padding:2px}.searchbox select{border:0;border-left:1px solid var(--line);background:transparent;padding-left:12px;max-width:120px;font-size:12px;color:var(--muted)}kbd{font:11px Consolas,monospace;border:1px solid #d6dfe5;border-radius:4px;padding:2px 5px;background:#f7f9fa;color:var(--muted)}.clear-search{border:0;background:none;color:var(--muted);font-size:19px;padding:0 4px}.card-bottom{display:flex;justify-content:space-between;border-top:1px solid #eef1f4;padding-top:15px;margin-top:19px;font-size:11px;color:var(--muted)}.card-bottom strong{color:var(--accent);font-size:15px;font-weight:500}.section-heading{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 14px}.section-heading h2{font-size:18px;margin:0}.section-heading small{color:var(--muted);font-size:11px}.guide-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:23px}.panel h3{font-size:15px;margin:0 0 16px}.steps{display:grid;gap:18px}.step{display:flex;gap:15px;color:var(--ink);text-decoration:none;align-items:center}.step-number{width:30px;height:30px;flex-shrink:0;border-radius:50%;background:#f0f5f6;display:grid;place-items:center;font-size:11px;color:var(--accent)}.step strong{display:block;font-size:13px;font-weight:600}.step small{display:block;font-size:11px;color:var(--muted)}.quick-links{display:grid;gap:0}.quick-links a{padding:10px 0;text-decoration:none;display:flex;justify-content:space-between;border-bottom:1px solid #edf1f4;color:var(--ink);font-size:13px}.quick-links a:first-child{padding-top:0}.quick-links a:last-child{border:0;padding-bottom:0}.quick-links span{color:var(--muted);font-size:12px}.version-strip{margin-top:23px;padding:15px 19px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:11px;border:1px solid #dbe5e9;border-radius:10px;color:var(--muted);background:#edf2f5}.version-strip b{color:var(--ink);font-weight:600}.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#318e7f;margin-right:6px}.dot.beta{background:#c19546}.view-heading{margin:28px 0 18px}.view-heading h2{font-size:24px;margin:0 0 7px}.view-heading p{margin:0;color:var(--muted);font-size:13px}.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.chapter-card{border:1px solid var(--line);border-radius:11px;padding:20px 22px;background:white;text-decoration:none;color:var(--ink);display:flex;gap:17px;align-items:flex-start}.chapter-card:hover{border-color:#81aaaf}.chapter-card .num{color:#91a3b2;font-size:13px;padding-top:2px}.chapter-card h3{font-size:15px;margin:0 0 5px}.chapter-card p{color:var(--muted);font-size:12px;margin:0}.library-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:24px 0 13px}.library-toolbar h3{font-size:16px;margin:0}.library-toolbar small{color:var(--muted)}.empty{padding:26px;border:1px dashed #c4d5db;background:#f8fbfc;border-radius:12px}.empty h3{margin:0 0 8px;font-size:15px}.empty p{font-size:13px;color:var(--muted);margin:0;max-width:650px}.empty a{display:inline-block;margin-top:12px;font-size:12px}.library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.library-card{padding:21px;background:white;border:1px solid var(--line);border-radius:12px}.library-card h3{margin:8px 0;font-size:17px}.library-card p{font-size:12px;color:var(--muted);margin:0 0 15px}.badge{display:inline-block;font-size:10px;border:1px solid #d8e7e4;color:#257b6e;background:#eff8f5;border-radius:4px;padding:1px 6px;margin-right:5px}.badge.paused{background:#f6f0e7;color:#946b30;border-color:#e9ddc8}.library-card footer{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;overflow-wrap:anywhere}.library-card a{font-size:12px}.reader-wrap{display:grid;grid-template-columns:minmax(0,1fr) 178px;gap:25px;align-items:start}.article{background:white;border:1px solid var(--line);border-radius:13px;padding:32px 40px;min-width:0;max-width:900px;overflow-wrap:anywhere}.article h1{font-size:27px;line-height:1.5;letter-spacing:-.4px;margin:0 0 25px}.article h2{font-size:19px;line-height:1.55;margin:34px 0 15px;border-top:1px solid var(--line);padding-top:25px}.article h3{font-size:16px;margin-top:26px}.article p,.article li{font-size:14px}.article p{margin:12px 0}.article blockquote{border-left:3px solid #399c9c;background:#f0f7f7;padding:14px 19px;margin:18px 0;border-radius:0 8px 8px 0;position:relative}.article blockquote p{margin:3px 0}.article pre{background:#1d3446;color:#e5eff3;padding:20px;border-radius:9px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}.article code{font:12px/1.7 Consolas,"Microsoft YaHei",monospace}.article p code,.article li code,.article td code{background:#edf2f5;border-radius:3px;padding:2px 4px;color:#265572}.copy-btn{border:1px solid #c9dcdc;border-radius:5px;background:white;color:#326e72;font-size:10px;padding:2px 8px;margin-top:8px}.article pre .copy-btn{display:block}.table-scroll{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.8}th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}th{background:#f0f5f7;font-weight:600}tr:nth-child(even){background:#fafcfd}.toc{position:sticky;top:99px;font-size:12px;border-left:1px solid var(--line);padding-left:16px}.toc b{font-size:10px;letter-spacing:1px;display:block;margin:5px 0 13px}.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.7;padding:6px 0}.toc a:hover{color:var(--accent)}.reader-back{display:inline-block;margin-bottom:18px;font-size:12px;text-decoration:none;color:var(--muted)}.search-results{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:25px}.search-title{display:flex;justify-content:space-between;margin-bottom:13px;font-size:12px;color:var(--muted)}.search-item{display:block;padding:15px 0;border-top:1px solid #edf1f4;color:var(--ink);text-decoration:none}.search-item strong{display:block;font-size:14px;font-weight:600}.search-item small{display:block;color:var(--accent);font-size:10px;margin-bottom:4px}.search-item p{font-size:12px;color:var(--muted);margin:4px 0 0}mark{background:#ffe7a1;color:inherit;border-radius:2px}.status{font-size:12px;min-height:0;color:var(--accent)}.status:empty{display:none}.notice{border-left:3px solid #d2ae64;background:#fcf8ef;padding:12px 16px;font-size:12px;color:#775a2d;margin:16px 0}.page-footer{border-top:1px solid var(--line);margin-top:32px;padding-top:18px;display:flex;justify-content:space-between;gap:16px;color:#80909e;font-size:10px}.page-footer a{color:#677f8d;text-decoration:none}.all-articles{margin-top:25px}.all-articles .article{margin-bottom:25px;max-width:none}.legacy-anchor{display:block;height:0}.noscript{padding:15px;background:#fff6dd}body:not(.js) .workbench-ui{display:none}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-@media(min-width:1600px){.workspace{padding-left:58px;padding-right:58px}}
-@media(max-width:1200px){.rail{width:218px;padding:25px 16px}.shell{margin-left:218px}.workspace{padding:27px}.topbar{padding:0 27px}.reader-wrap{grid-template-columns:minmax(0,1fr)}.toc{display:none}.article{max-width:none}.edition{display:none}}
-@media(max-width:900px){.rail{width:224px;transform:translateX(-100%)}.rail.open{transform:translateX(0);box-shadow:8px 0 40px #13283b25}.shell{margin-left:0}.menu-btn{display:inline-block}.workspace{padding:25px}.topbar{height:61px;padding:0 25px}.hero h1{font-size:29px}.searchbox kbd{display:none}}
-@media(max-width:600px){.workspace{padding:22px 16px 35px}.topbar{padding:0 16px;gap:8px}.crumb{font-size:11px}.top-actions{gap:5px}.quiet-btn{padding:6px 9px;font-size:11px}.hero{padding-bottom:20px}.hero h1{font-size:28px}.hero p{font-size:12px}.hero .eyebrow{font-size:9px}.searchbox{padding:10px 11px;gap:8px}.searchbox input{font-size:12px}.searchbox select{font-size:11px;max-width:90px;padding-left:7px}.card-bottom{padding-top:10px;margin-top:12px}.section-heading small{max-width:130px;text-align:right}.version-strip{gap:7px 17px;padding:12px}.article{padding:22px 19px}.article h1{font-size:23px}.article h2{font-size:18px}.article p,.article li{font-size:13px}.article ol,.article ul{padding-left:23px}.article pre{padding:15px}th,td{padding:8px}.reader-back{margin-bottom:12px}.page-footer{display:block}.page-footer span{display:block;margin-top:5px}.library-toolbar{align-items:flex-start}.view-heading h2{font-size:22px}}
-.rail-foot{overflow-wrap:anywhere}.rail-links a[aria-current=page]{color:#fff;border-left:2px solid #62b8b3;padding-left:9px}.all-articles{margin-top:0}.reading-all .article{margin-bottom:25px}.article:focus,.article [tabindex="-1"]:focus{outline:none}.article td:first-child{min-width:130px}.article th{white-space:nowrap}.article table{min-width:580px}.crumb{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top-actions{flex-shrink:0}
-.rail-home{display:flex;align-items:center;gap:10px;margin:28px 0 0;padding:10px 14px;border:1px solid #385569;border-radius:8px;color:#d6e6ee;text-decoration:none;font-size:13px}.rail-home:hover,.rail-home[aria-current=page]{background:#23465a;border-color:#608994;color:white}.rail-home span{font-size:18px;line-height:1}.rail-home+.rail-label{margin-top:24px}.home-link{display:inline-flex;align-items:center;gap:5px;color:#286b78;font-size:12px;font-weight:600;text-decoration:none;vertical-align:middle}.home-link:hover{text-decoration:underline}.home-link span{font-size:17px}.crumb-divider{color:#9cabb6;padding:0 5px}.home-credit{font-size:12px;color:#83919e;text-align:right;margin:14px 2px 0}.home-credit span{color:#667c8c}
-@media(max-width:600px){.crumb-divider{display:none}.home-link{font-size:11px;gap:3px}.home-credit{font-size:11px}}
-@media(max-width:600px){.table-scroll:before{content:"表格可横向滚动 →";display:block;position:sticky;left:0;font-size:10px;color:var(--muted);margin-bottom:6px}}
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LetsGal · 创作资料工作台</title><style>/* Shared layout, reader, package navigation, personal editor and print rules. */
+:root{color-scheme:light;--paper:#fff;font:15px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+a{text-underline-offset:3px;text-decoration-thickness:1px;overflow-wrap:anywhere}
+button,input,select{font:inherit}
+button,a,input,select{touch-action:manipulation}
+button{cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #dbac50;outline-offset:3px}
+[hidden]{display:none!important}
+.skip{position:fixed;top:-80px;left:12px;z-index:100;background:white;padding:10px}
+.skip:focus{top:8px}
+.rail{position:fixed;inset:0 auto 0 0;width:254px;padding:29px 22px;display:flex;flex-direction:column;z-index:30;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;color:white;text-decoration:none}
+.brand-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid #547580;font-size:21px;font-weight:700}
+.brand strong{display:block;line-height:1.3;font-size:20px;letter-spacing:.3px}
+.brand small{display:block;color:#9fb4c5;font-size:10px;letter-spacing:1.5px;margin-top:5px}
+.rail-label{color:#99b0c2}
+.rail-links a{color:#b8cbd8;text-decoration:none}
+.rail-foot{padding:35px 12px 0;color:#9db3c4;font-size:11px}
+.rail-foot b{color:#d9e8f0;font-weight:500}
+.rail-foot .local-badge{display:block;margin-bottom:8px}
+.shell{margin-left:254px}
+.topbar{border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 36px;position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
+.crumb{color:var(--muted);font-size:12px}
+.crumb b{color:var(--ink);font-weight:500}
+.top-actions{display:flex;gap:8px}
+.quiet-btn{border:1px solid var(--line);background:white;padding:6px 12px}
+.menu-btn{display:none}
+.workspace{max-width:1480px;margin:auto;padding:34px 42px 70px}
+.hero{display:flex;justify-content:space-between;gap:30px}
+.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:10px;font-weight:650;margin-bottom:10px}
+.searchbox{position:relative;display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid #cdd9df;border-radius:11px;margin-bottom:23px}
+.search-symbol{font-size:25px;line-height:1}
+.searchbox input{background:none;border:0;outline:none;flex:1;min-width:0;color:var(--ink);font-size:14px;padding:2px}
+.searchbox select{border:0;border-left:1px solid var(--line);background:transparent;padding-left:12px;color:var(--muted)}
+kbd{font:11px Consolas,monospace;border:1px solid #d6dfe5;border-radius:4px;padding:2px 5px;background:#f7f9fa;color:var(--muted)}
+.clear-search{border:0;background:none;color:var(--muted);font-size:19px;padding:0 4px}
+.view-heading{margin:28px 0 18px}
+.view-heading h2{font-size:24px;margin:0 0 7px}
+.view-heading p{margin:0;color:var(--muted);font-size:13px}
+.empty{padding:26px;border:1px dashed #c4d5db;background:#f8fbfc;border-radius:12px}
+.empty h3{margin:0 0 8px;font-size:15px}
+.empty p{font-size:13px;color:var(--muted);margin:0;max-width:650px}
+.empty a{display:inline-block;margin-top:12px;font-size:12px}
+.badge{display:inline-block;font-size:10px;border:1px solid #d8e7e4;color:#257b6e;background:#eff8f5;border-radius:4px;padding:1px 6px;margin-right:5px}
+.badge.paused{background:#f6f0e7;color:#946b30;border-color:#e9ddc8}
+.reader-wrap{display:grid;grid-template-columns:minmax(0,1fr) 178px;align-items:start}
+.article{background:white;border:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.article h1{line-height:1.5;letter-spacing:-.4px;margin:0 0 25px}
+.article h2{line-height:1.55;border-top:1px solid var(--line)}
+.article h3{margin-top:26px}
+.article blockquote{border-left:3px solid #399c9c;padding:14px 19px;margin:18px 0;border-radius:0 8px 8px 0;position:relative}
+.article blockquote p{margin:3px 0}
+.article pre{color:#e5eff3;border-radius:9px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
+.article code{font:12px/1.7 Consolas,"Microsoft YaHei",monospace}
+.article p code,.article li code,.article td code{background:#edf2f5;border-radius:3px;padding:2px 4px;color:#265572}
+.copy-btn{border:1px solid #c9dcdc;border-radius:5px;background:white;color:#326e72;font-size:10px;padding:2px 8px;margin-top:8px}
+.article pre .copy-btn{display:block}
+.table-scroll{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.8}
+th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+th{background:#f0f5f7;font-weight:600}
+tr:nth-child(even){background:#fafcfd}
+.toc{position:sticky;font-size:12px;border-left:1px solid var(--line)}
+.toc b{font-size:10px;letter-spacing:1px;display:block;margin:5px 0 13px}
+.toc a{display:block;color:var(--muted);text-decoration:none;line-height:1.7}
+.toc a:hover{color:var(--accent)}
+.reader-back{display:inline-block;font-size:12px;text-decoration:none;color:var(--muted)}
+.search-results{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:25px}
+.search-title{display:flex;justify-content:space-between;margin-bottom:13px;font-size:12px;color:var(--muted)}
+.search-item{display:block;padding:15px 0;border-top:1px solid #edf1f4;color:var(--ink);text-decoration:none}
+.search-item strong{display:block;font-size:14px;font-weight:600}
+.search-item small{display:block;color:var(--accent);font-size:10px;margin-bottom:4px}
+.search-item p{font-size:12px;color:var(--muted);margin:4px 0 0}
+mark{background:#ffe7a1;color:inherit;border-radius:2px}
+.status{font-size:12px;min-height:0;color:var(--accent)}
+.status:empty{display:none}
+.page-footer{border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;gap:16px;color:#80909e;font-size:10px}
+.page-footer a{color:#677f8d;text-decoration:none}
+.all-articles .article{margin-bottom:25px;max-width:none}
+.legacy-anchor{display:block;height:0}
+.noscript{padding:15px;background:#fff6dd}
+body:not(.js) .workbench-ui{display:none}
+
+@media(prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;transition:none!important}
+}
+
+@media(min-width:1600px){
+  .workspace{padding-left:58px;padding-right:58px}
+}
+
+@media(max-width:1200px){
+  .rail{width:218px;padding:25px 16px}
+  .shell{margin-left:218px}
+  .workspace{padding:27px}
+  .topbar{padding:0 27px}
+  .reader-wrap{grid-template-columns:minmax(0,1fr)}
+  .toc{display:none}
+  .article{max-width:none}
+}
+
+@media(max-width:900px){
+  .rail{width:224px;transform:translateX(-100%)}
+  .rail.open{transform:translateX(0);box-shadow:8px 0 40px #13283b25}
+  .shell{margin-left:0}
+  .menu-btn{display:inline-block}
+  .workspace{padding:25px}
+  .topbar{height:61px;padding:0 25px}
+  .searchbox kbd{display:none}
+}
+
+@media(max-width:600px){
+  .workspace{padding:22px 16px 35px}
+  .topbar{padding:0 16px}
+  .crumb{font-size:11px}
+  .quiet-btn{padding:6px 9px}
+  .hero{padding-bottom:20px}
+  .searchbox{padding:10px 11px}
+  .searchbox select{font-size:11px;padding-left:7px}
+  .article{padding:22px 19px}
+  .article ol,.article ul{padding-left:23px}
+  .article pre{padding:15px}
+  th,td{padding:8px}
+  .reader-back{margin-bottom:12px}
+  .page-footer{display:block}
+  .page-footer span{display:block;margin-top:5px}
+  .view-heading h2{font-size:22px}
+}
+.rail-foot{overflow-wrap:anywhere}
+.rail-links a[aria-current=page]{color:#fff;border-left:2px solid #62b8b3;padding-left:9px}
+.reading-all .article{margin-bottom:25px}
+.article:focus,.article [tabindex="-1"]:focus{outline:none}
+.article td:first-child{min-width:130px}
+.article th{white-space:nowrap}
+.article table{min-width:580px}
+.crumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-home{display:flex;align-items:center;gap:10px;margin:28px 0 0;padding:10px 14px;border:1px solid #385569;border-radius:8px;color:#d6e6ee;text-decoration:none;font-size:13px}
+.rail-home:hover,.rail-home[aria-current=page]{background:#23465a;border-color:#608994;color:white}
+.rail-home span{font-size:18px;line-height:1}
+.rail-home+.rail-label{margin-top:24px}
+.crumb-divider{color:#9cabb6;padding:0 5px}
+.home-credit{font-size:12px;color:#83919e;text-align:right;margin:14px 2px 0}
+.home-credit span{color:#667c8c}
+
+@media(max-width:600px){
+  .crumb-divider{display:none}
+  .home-credit{font-size:11px}
+  .table-scroll:before{content:"表格可横向滚动 →";display:block;position:sticky;left:0;font-size:10px;color:var(--muted);margin-bottom:6px}
+}
 @page{size:A4;margin:18mm 16mm}
-@media print{body{background:white;color:#111;font-size:10pt;line-height:1.55}.rail,.topbar,.hero,.searchbox,.workbench-ui,.toc,.reader-back,.page-footer,.copy-btn,.noscript,.status{display:none!important}.shell{margin:0}.workspace{max-width:none;padding:0}.all-articles{display:block!important;margin:0}.all-articles .article{display:block!important;border:0;border-radius:0;padding:0;margin:0;max-width:none;break-before:page}.all-articles .article:first-child{break-before:auto}.article h1{font-size:20pt}.article h2{font-size:14pt}.article p,.article li{font-size:10pt}.article pre{color:#111;background:#f4f4f4}a{color:#111}h1,h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}.table-scroll{overflow:visible}p,li{widows:3;orphans:3}table{font-size:9pt}}
-@media print{#reader-view{display:block!important}.reader-wrap{display:block}.article[hidden]{display:block!important}.skip{display:none!important}.all-articles .article{break-before:auto;margin-top:22pt}.all-articles .article:first-child{margin-top:0}.article table{min-width:0}.table-scroll:before{display:none!important}}
 
-/* Reading spaces share one shell; the active space owns its navigation. */
-.space-switch-label{display:block;color:#b8cbd8;font-size:11px;margin:23px 0 8px}.rail select{width:100%;min-width:0;background:#203a4c;color:#f1f7f9;border:1px solid #466174;border-radius:8px;padding:11px 8px;font-size:13px}.rail select option{background:#203a4c;color:#f1f7f9}.rail-group{color:#91aaba;font-size:10px;letter-spacing:1px;margin:22px 10px 6px}.rail .rail-label{margin:28px 10px 9px}.rail-links a{font-size:12px;line-height:1.65;padding:8px 10px}.rail-links a[aria-current="page"]{background:#2a485a;border-radius:7px;color:#fff;border-left:2px solid #8bc8c7}.rail-foot{margin-top:32px}.rail{overflow-y:auto}.topbar .crumb{min-width:0;flex:1}.crumb #breadcrumb{font-size:12px;font-weight:400;line-height:1.5}.crumb #breadcrumb a{text-decoration:none;color:var(--ink)}.home-link{white-space:nowrap}.workspace-count{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:50px;padding:7px 13px;white-space:nowrap}.hero{align-items:flex-end}.hero h1{font-size:34px;letter-spacing:-1px}.hero p{font-size:14px;margin-bottom:0}.space-directory-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin:31px 0 19px}.space-directory-heading h2{font-size:19px;margin:0}.space-filters{display:flex;flex-wrap:wrap;gap:5px}.space-filters button{border:0;background:transparent;color:var(--muted);border-radius:7px;padding:7px 12px;font-size:12px}.space-filters button[aria-pressed="true"]{background:#dfeff0;color:#056b78;font-weight:600}.space-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.space-card{display:flex;flex-direction:column;min-width:0;padding:25px;border:1px solid var(--line);border-radius:15px;background:var(--paper);text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s,box-shadow .15s}.space-card:hover{border-color:#7cb0b7;transform:translateY(-2px);box-shadow:0 10px 26px #1835490b}.space-card-top,.space-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}.space-kind{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--accent)}.space-arrow{font-size:19px;color:#79a3ad}.space-card h2{font-size:23px;margin:18px 0 9px}.space-card p{font-size:13px;color:var(--muted);line-height:1.9;margin:0 0 18px;flex:1}.space-versions{font-size:11px;color:#72899b;overflow-wrap:anywhere}.space-card-bottom{margin-top:21px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}.space-card-bottom strong{font-size:12px;color:var(--accent);font-weight:600}.workspace-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:35px 0 26px}.workspace-tools a{border:1px solid var(--line);background:#ffffff91;border-radius:10px;padding:17px;text-decoration:none;color:var(--ink)}.workspace-tools strong,.workspace-tools span{display:block}.workspace-tools strong{font-size:13px;font-weight:600}.workspace-tools span{font-size:11px;color:var(--muted);margin-top:6px}.space-hero{padding:10px 0 30px;border-bottom:1px solid var(--line);margin-bottom:27px}.space-hero h1{font-size:34px;line-height:1.4;letter-spacing:-.8px;margin:12px 0}.space-hero p{max-width:750px;color:var(--muted);font-size:14px;line-height:1.9;margin:0 0 17px}.space-hero #space-meta{display:flex;flex-wrap:wrap;gap:8px}.start-reading{display:inline-block;background:var(--accent);color:white;text-decoration:none;padding:11px 18px;border-radius:9px;font-size:13px;font-weight:600;margin-top:23px}.guide-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:21px;align-items:start}.guide-group{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:23px}.guide-group-heading{display:flex;align-items:center;gap:11px;margin-bottom:12px}.group-number{color:#76a2a9;background:#edf5f5;border-radius:7px;padding:6px 8px;font-size:11px}.guide-group h2{font-size:18px;margin:0}.group-summary{font-size:12px;color:var(--muted);line-height:1.85;margin:0 0 14px}.guide-docs{display:grid}.guide-doc{position:relative;display:block;padding:13px 25px 13px 0;text-decoration:none;color:var(--ink);border-top:1px solid #edf1f4}.guide-doc:first-child{border-top:0}.guide-doc strong{font-size:13px;font-weight:500;line-height:1.8}.guide-doc small{display:block;color:var(--muted);font-size:11px;line-height:1.7;margin-top:4px}.guide-doc:hover strong{color:var(--accent)}.doc-arrow{position:absolute;right:1px;top:12px;color:#6c9ba6}.version-choice{padding:25px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:22px}.version-choice h3{margin:0;font-size:18px}.version-choice p{color:var(--muted);font-size:13px;line-height:1.8}.version-options{display:flex;gap:12px;flex-wrap:wrap}.version-option{padding:10px 17px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:13px}.version-option:hover{border-color:var(--accent)}.all-articles{margin-top:0}.reader-wrap{gap:25px}.reader-back{margin-bottom:17px}.article{border-radius:13px}.home-credit{margin-top:30px}.page-footer{margin-top:34px}
-@media(min-width:1600px){.space-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:1050px){.topbar{align-items:flex-start;height:auto;min-height:73px;padding-top:14px;padding-bottom:14px}.crumb{flex-wrap:wrap}.guide-groups{grid-template-columns:1fr}.workspace-tools{grid-template-columns:1fr}.space-grid{gap:14px}.space-card{padding:20px}.space-card h2{font-size:21px}}
-@media(max-width:600px){.space-grid{grid-template-columns:1fr}.space-hero h1,.hero h1{font-size:27px}.space-hero p{font-size:13px}.workspace-count{display:none}.guide-group{padding:19px}.space-filters{gap:2px}.space-filters button{padding:6px 8px;font-size:11px}.space-directory-heading{gap:10px;margin-top:22px}.topbar{gap:9px}.top-actions{gap:4px}.top-actions .quiet-btn{font-size:10px;padding:6px}.home-link{font-size:11px}.space-hero{padding-top:2px}.start-reading{font-size:12px;line-height:1.8}.guide-group h2{font-size:17px}}
-@media(prefers-reduced-motion:reduce){.space-card{transition:none}.space-card:hover{transform:none}}
-@media print{body.js .all-articles .article:not(.print-included){display:none!important}body.js .all-articles .article.print-included{display:block!important}}
+@media print{
+  body{background:white;color:#111;font-size:10pt;line-height:1.55}
+  .rail,.topbar,.hero,.searchbox,.workbench-ui,.toc,.reader-back,.page-footer,.copy-btn,.noscript,.status{display:none!important}
+  .shell{margin:0}
+  .workspace{max-width:none;padding:0}
+  .all-articles{display:block!important;margin:0}
+  .all-articles .article{display:block!important;border:0;border-radius:0;padding:0;margin:0;max-width:none}
+  .all-articles .article:first-child{break-before:auto}
+  .article pre{color:#111;background:#f4f4f4}
+  a{color:#111}
+  h1,h2,h3{break-after:avoid}
+  tr,blockquote,pre{break-inside:avoid}
+  .table-scroll{overflow:visible}
+  p,li{widows:3;orphans:3}
+  table{font-size:9pt}
+  #reader-view{display:block!important}
+  .reader-wrap{display:block}
+  .article[hidden]{display:block!important}
+  .skip{display:none!important}
+  .all-articles .article{break-before:auto;margin-top:22pt}
+  .all-articles .article:first-child{margin-top:0}
+  .article table{min-width:0}
+  .table-scroll:before{display:none!important}
+}
+.space-switch-label{display:block;color:#b8cbd8;font-size:11px;margin:23px 0 8px}
+.rail select{width:100%;min-width:0;border:1px solid #466174;border-radius:8px;padding:11px 8px}
+.rail select option{background:#203a4c;color:#f1f7f9}
+.rail-group{font-size:10px;letter-spacing:1px;margin:22px 10px 6px}
+.rail .rail-label{margin:28px 10px 9px}
+.rail-links a{font-size:12px;line-height:1.65;padding:8px 10px}
+.rail-links a[aria-current="page"]{background:#2a485a;border-radius:7px;color:#fff;border-left:2px solid #8bc8c7}
+.rail{overflow-y:auto}
+.topbar .crumb{min-width:0;flex:1}
+.crumb #breadcrumb{font-size:12px;font-weight:400;line-height:1.5}
+.crumb #breadcrumb a{text-decoration:none;color:var(--ink)}
+.hero{align-items:flex-end}
+.space-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.space-card{display:flex;flex-direction:column;min-width:0;padding:25px;border:1px solid var(--line);border-radius:15px;background:var(--paper);text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s,box-shadow .15s}
+.space-card:hover{border-color:#7cb0b7;transform:translateY(-2px);box-shadow:0 10px 26px #1835490b}
+.space-card-top,.space-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.space-kind{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--accent)}
+.space-arrow{font-size:19px;color:#79a3ad}
+.space-card h2{font-size:23px;margin:18px 0 9px}
+.space-card p{font-size:13px;color:var(--muted);line-height:1.9;margin:0 0 18px;flex:1}
+.space-versions{font-size:11px;color:#72899b;overflow-wrap:anywhere}
+.space-card-bottom{margin-top:21px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.space-card-bottom strong{font-size:12px;color:var(--accent);font-weight:600}
+.workspace-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.workspace-tools a{border:1px solid var(--line);background:#ffffff91;border-radius:10px;padding:17px;text-decoration:none;color:var(--ink)}
+.workspace-tools strong,.workspace-tools span{display:block}
+.workspace-tools strong{font-size:13px;font-weight:600}
+.workspace-tools span{font-size:11px;color:var(--muted);margin-top:6px}
+.space-hero{padding:10px 0 30px;border-bottom:1px solid var(--line);margin-bottom:27px}
+.space-hero h1{font-size:34px;line-height:1.4;letter-spacing:-.8px;margin:12px 0}
+.space-hero p{max-width:750px;color:var(--muted);font-size:14px;line-height:1.9;margin:0 0 17px}
+.space-hero #space-meta{display:flex;flex-wrap:wrap;gap:8px}
+.start-reading{display:inline-block;background:var(--accent);color:white;text-decoration:none;padding:11px 18px;border-radius:9px;font-size:13px;font-weight:600;margin-top:23px}
+.guide-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:21px;align-items:start}
+.guide-group{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:23px}
+.guide-group-heading{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.group-number{color:#76a2a9;background:#edf5f5;border-radius:7px;padding:6px 8px;font-size:11px}
+.guide-group h2{font-size:18px;margin:0}
+.group-summary{font-size:12px;color:var(--muted);line-height:1.85;margin:0 0 14px}
+.guide-docs{display:grid}
+.guide-doc{position:relative;display:block;padding:13px 25px 13px 0;text-decoration:none;color:var(--ink);border-top:1px solid #edf1f4}
+.guide-doc:first-child{border-top:0}
+.guide-doc strong{font-size:13px;font-weight:500;line-height:1.8}
+.guide-doc small{display:block;color:var(--muted);font-size:11px;line-height:1.7;margin-top:4px}
+.guide-doc:hover strong{color:var(--accent)}
+.doc-arrow{position:absolute;right:1px;top:12px;color:#6c9ba6}
+.version-choice{padding:25px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:22px}
+.version-choice h3{margin:0;font-size:18px}
+.version-choice p{color:var(--muted);font-size:13px;line-height:1.8}
+.version-options{display:flex;gap:12px;flex-wrap:wrap}
+.version-option{padding:10px 17px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:13px}
+.version-option:hover{border-color:var(--accent)}
+.all-articles{margin-top:0}
+.reader-wrap{gap:25px}
+.reader-back{margin-bottom:17px}
+.article{border-radius:13px}
+.home-credit{margin-top:30px}
+.page-footer{margin-top:34px}
 
-/* Three-module home, bounded history and personal editor. */
-.module-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:28px 0}.module-heading h1{font-size:34px;margin:10px 0}.module-heading p{color:#687b8b}.space-group-title{grid-column:1/-1;font-size:19px;margin:12px 0 -6px}.history-controls{display:flex;gap:6px;flex-shrink:0}.history-controls button:disabled{opacity:.35;cursor:default}.crumb{min-width:0}.crumb #breadcrumb{overflow-wrap:anywhere}.personal-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.personal-tabs a{padding:10px 18px;border:1px solid #d6e1e8;border-radius:10px;text-decoration:none;background:white}.personal-tabs [aria-current]{background:#087f8c;color:white}.personal-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.editor-source{display:flex;flex-direction:column;gap:12px;font-weight:600}.editor-source textarea{width:100%;min-height:420px;resize:vertical;border:1px solid #bccedb;border-radius:12px;padding:18px;font:15px/1.7 ui-monospace,monospace;background:white;color:#183047;box-sizing:border-box}.editor-preview{min-width:0;border:1px solid #d5e0e9;border-radius:12px;padding:18px;background:white}.editor-preview>h2{font-size:14px;color:#64798a;margin:0 0 15px}.editor-preview .personal-preview-body{padding:0;margin:0;max-width:none;display:block}.personal-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0}#personal-status{white-space:pre-wrap}#personal-conflict{border:1px solid #c79951;border-radius:12px;padding:18px;margin:20px 0}#personal-latest{white-space:pre-wrap;max-height:240px;overflow:auto}.personal-actions button:disabled{opacity:.5;cursor:default}#personal-dirty{font-size:13px;color:#657b8c}.module-heading .quiet-btn{white-space:nowrap}.personal-tabs a:focus-visible,
+@media(min-width:1600px){
+  .space-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:1050px){
+  .topbar{align-items:flex-start;height:auto;min-height:73px}
+  .crumb{flex-wrap:wrap}
+  .guide-groups{grid-template-columns:1fr}
+  .workspace-tools{grid-template-columns:1fr}
+  .space-grid{gap:14px}
+  .space-card{padding:20px}
+  .space-card h2{font-size:21px}
+}
+
+@media(max-width:600px){
+  .space-grid{grid-template-columns:1fr}
+  .space-hero h1,.hero h1{font-size:27px}
+  .space-hero p{font-size:13px}
+  .guide-group{padding:19px}
+  .topbar{gap:9px}
+  .top-actions{gap:4px}
+  .top-actions .quiet-btn{font-size:10px;padding:6px}
+  .space-hero{padding-top:2px}
+  .start-reading{font-size:12px;line-height:1.8}
+  .guide-group h2{font-size:17px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .space-card{transition:none}
+  .space-card:hover{transform:none}
+}
+
+@media print{
+  body.js .all-articles .article:not(.print-included){display:none!important}
+  body.js .all-articles .article.print-included{display:block!important}
+}
+.module-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:28px 0}
+.module-heading h1{font-size:34px;margin:10px 0}
+.module-heading p{color:#687b8b}
+.space-group-title{grid-column:1/-1;font-size:19px;margin:12px 0 -6px}
+.history-controls{display:flex;gap:6px;flex-shrink:0}
+.history-controls button:disabled{opacity:.35;cursor:default}
+.crumb{min-width:0}
+.crumb #breadcrumb{overflow-wrap:anywhere}
+.personal-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.personal-tabs a{padding:10px 18px;border:1px solid #d6e1e8;border-radius:10px;text-decoration:none;background:white}
+.personal-tabs [aria-current]{background:#087f8c;color:white}
+.personal-editor-grid{display:grid;gap:20px}
+.editor-source{display:flex;flex-direction:column;gap:12px;font-weight:600}
+.editor-source textarea{width:100%;min-height:420px;resize:vertical;border:1px solid #bccedb;border-radius:12px;padding:18px;font:15px/1.7 ui-monospace,monospace;background:white;color:#183047;box-sizing:border-box}
+.editor-preview{min-width:0;border:1px solid #d5e0e9;border-radius:12px;padding:18px;background:white}
+.editor-preview>h2{font-size:14px;color:#64798a;margin:0 0 15px}
+.editor-preview .personal-preview-body{padding:0;margin:0;max-width:none;display:block}
+.personal-actions{display:flex;align-items:center;flex-wrap:wrap}
+#personal-status{white-space:pre-wrap}
+#personal-conflict{border:1px solid #c79951;border-radius:12px;padding:18px;margin:20px 0}
+#personal-latest{white-space:pre-wrap;max-height:240px;overflow:auto}
+.personal-actions button:disabled{opacity:.5;cursor:default}
+#personal-dirty{font-size:13px;color:#657b8c}
+.module-heading .quiet-btn{white-space:nowrap}
+.personal-tabs a:focus-visible,
 @media(max-width:1050px){.personal-editor-grid{grid-template-columns:1fr}.editor-source textarea{min-height:320px}}
-@media(max-width:650px){.module-heading{align-items:flex-start;flex-direction:column}.history-controls .quiet-btn{font-size:12px;padding:7px}.topbar{flex-wrap:wrap;gap:10px}.crumb{width:100%;flex-wrap:wrap}.top-actions{margin-left:auto}.module-heading h1{font-size:28px}}
 
-.crumb{display:flex;align-items:center;gap:8px}.quiet-btn:disabled{opacity:.4;cursor:default}.personal-preview-body pre{white-space:pre-wrap;overflow-wrap:anywhere}.personal-preview-body table{width:100%;border-collapse:collapse}.personal-preview-body td,.personal-preview-body th{border-bottom:1px solid #d7e2ea;padding:8px}
-
-/* Compact module cards, with one accent per module. */
-.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0}
-.module-card{--module-color:#087e8b;--module-tint:#edf7f6;display:flex;flex-direction:column;min-width:0;min-height:222px;padding:25px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+@media(max-width:650px){
+  .module-heading{align-items:flex-start;flex-direction:column}
+  .history-controls .quiet-btn{font-size:12px;padding:7px}
+  .topbar{flex-wrap:wrap;gap:10px}
+  .crumb{width:100%;flex-wrap:wrap}
+  .top-actions{margin-left:auto}
+  .module-heading h1{font-size:28px}
+}
+.crumb{display:flex;align-items:center;gap:8px}
+.quiet-btn:disabled{opacity:.4;cursor:default}
+.personal-preview-body pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.personal-preview-body table{width:100%;border-collapse:collapse}
+.personal-preview-body td,.personal-preview-body th{border-bottom:1px solid #d7e2ea;padding:8px}
 .module-card[data-module="skills"]{--module-color:#466b9f;--module-tint:#eff3fa}
 .module-card[data-module="personal"]{--module-color:#916d31;--module-tint:#faf4e8}
 .module-card:hover{border-color:var(--module-color);box-shadow:0 5px 20px #1835490a}
-.module-card-top{display:flex;align-items:center;justify-content:space-between}
 .module-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--module-tint);color:var(--module-color)}
-.module-icon svg{width:23px;height:23px}.module-number{font-size:11px;color:var(--muted);letter-spacing:.1em}
-.module-card h2{font-size:23px;line-height:1.5;margin:16px 0 7px}.module-card p{font-size:13px;line-height:1.8;color:var(--muted);margin:0 0 18px;flex:1}.module-card strong{font-size:12px;font-weight:600;color:var(--module-color)}
+.module-icon svg{width:23px;height:23px}
 .module-card:focus-visible{outline:3px solid var(--module-color);outline-offset:3px}
-.hero{padding-bottom:20px}.workspace-tools{margin-top:26px}.workspace-tools a:hover{border-color:#7ba9b2}
-/* Hierarchy remains visible on narrow screens; history is independent. */
-#breadcrumb{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px;min-width:0}.top-actions{flex-shrink:0}.crumb{flex-wrap:wrap}
-.build-details{margin-top:9px}.build-details summary{cursor:pointer;color:#b5c9d5}.build-details code{display:block;margin-top:8px;overflow-wrap:anywhere;font:11px/1.7 Consolas,monospace;color:#c0d3df}
-.file-details,.article-details{color:var(--muted);font-size:12px;margin:10px 0 18px}.file-details summary,.article-details summary{cursor:pointer;width:fit-content}.file-details code,.article-details code{display:block;margin:8px 0;overflow-wrap:anywhere}
-/* The action bar stays above the draft, without covering the global navigation. */
+.hero{padding-bottom:20px}
+.workspace-tools{margin-top:26px}
+.workspace-tools a:hover{border-color:#7ba9b2}
+#breadcrumb{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px;min-width:0}
+.top-actions{flex-shrink:0}
+.crumb{flex-wrap:wrap}
+.build-details{margin-top:9px}
+.build-details summary{cursor:pointer;color:#b5c9d5}
+.build-details code{display:block;margin-top:8px;overflow-wrap:anywhere;font:11px/1.7 Consolas,monospace;color:#c0d3df}
+.file-details,.article-details{color:var(--muted);font-size:12px;margin:10px 0 18px}
+.file-details summary,.article-details summary{cursor:pointer;width:fit-content}
+.file-details code,.article-details code{display:block;margin:8px 0;overflow-wrap:anywhere}
 .personal-toolbar{position:sticky;top:var(--topbar-height,73px);z-index:15;background:#f4f6f8f5;border-bottom:1px solid var(--line);padding:10px 0;backdrop-filter:blur(10px);margin:12px 0 18px}
-.personal-actions{margin:0;gap:9px}.personal-actions .start-reading{margin:0;border:1px solid var(--accent);padding:7px 18px}.personal-actions #personal-dirty{margin-left:auto}
-#personal-status{margin:6px 0 0;font-size:12px;line-height:1.7;overflow-wrap:anywhere}#personal-status:empty{display:none}
+.personal-actions{margin:0;gap:9px}
+.personal-actions .start-reading{margin:0;border:1px solid var(--accent);padding:7px 18px}
+.personal-actions #personal-dirty{margin-left:auto}
+#personal-status{margin:6px 0 0;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+#personal-status:empty{display:none}
 .personal-editor-grid{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.editor-source{min-width:0}.editor-preview{min-height:420px}.personal-preview-body{line-height:1.9}.personal-preview-body h1{font-size:24px}.personal-preview-body h2{font-size:20px;margin-top:26px}
-.editor-view-switch{display:none;gap:4px;margin:0 0 12px}.editor-view-switch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-/* Comfortable prose and a scroll-aware local table of contents. */
+.editor-source{min-width:0}
+.editor-preview{min-height:420px}
+.personal-preview-body{line-height:1.9}
+.personal-preview-body h1{font-size:24px}
+.personal-preview-body h2{font-size:20px;margin-top:26px}
+.editor-view-switch{display:none;gap:4px;margin:0 0 12px}
+.editor-view-switch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 html{scroll-padding-top:calc(var(--topbar-height,73px) + 22px)}
 .article{padding:32px 36px;max-width:900px;font-size:15px;line-height:1.9}
-.article>p,.article>ul,.article>ol,.article>blockquote{max-width:48rem}.article p,.article li{font-size:15px;line-height:1.9}.article p{margin:14px 0}.article li+li{margin-top:6px}.article h1{font-size:28px;margin-bottom:24px}.article h2{font-size:21px;margin:36px 0 16px;padding-top:24px}.article h3{font-size:17px;margin:26px 0 12px}.article pre{line-height:1.8;padding:18px 20px}.article code{font-size:13px}.article table{font-size:13px}.article th{background:#eef4f6}.article td,.article th{padding:11px 13px}.article .eyebrow{font-size:11px}
+.article>p,.article>ul,.article>ol,.article>blockquote{max-width:48rem}
+.article p,.article li{font-size:15px;line-height:1.9}
+.article p{margin:14px 0}
+.article li+li{margin-top:6px}
+.article h1{font-size:28px;margin-bottom:24px}
+.article h2{font-size:21px;margin:36px 0 16px;padding-top:24px}
+.article h3{font-size:17px;margin:26px 0 12px}
+.article pre{line-height:1.8;padding:18px 20px}
+.article code{font-size:13px}
+.article table{font-size:13px}
+.article th{background:#eef4f6}
+.article td,.article th{padding:11px 13px}
+.article .eyebrow{font-size:11px}
 .toc{top:calc(var(--topbar-height,73px) + 24px);max-height:calc(100vh - var(--topbar-height,73px) - 48px);overflow:auto;padding-left:0;overscroll-behavior:contain}
-.toc b{padding-left:14px}.toc a{padding:7px 10px 7px 14px;border-left:2px solid transparent}.toc a[data-depth="3"]{padding-left:25px;font-size:11px}.toc a[aria-current="location"]{color:#076674;background:#e8f3f4;border-left-color:var(--accent);font-weight:600}
-@media(max-width:1100px){.module-grid{gap:12px}.module-card{padding:20px}.module-card h2{font-size:21px}.personal-editor-grid{grid-template-columns:1fr}.editor-view-switch{display:flex}.personal-editor-grid[data-view="source"] .editor-preview,.personal-editor-grid[data-view="preview"] .editor-source{display:none}.editor-preview{min-height:320px}.personal-actions{gap:7px}.personal-actions #personal-dirty{margin-left:0}}
-@media(max-width:650px){.module-grid{grid-template-columns:1fr;gap:12px}.module-card{min-height:0;padding:20px}.module-card-top{float:none}.module-card h2{margin-top:12px}.module-card p{margin-bottom:13px}.workspace{padding-left:18px;padding-right:18px}.hero h1{font-size:27px}#breadcrumb{flex-basis:100%;font-size:11px}.topbar{padding-left:18px;padding-right:18px}.article{padding:23px 20px}.article h1{font-size:24px}.article h2{font-size:20px}.personal-toolbar{padding:9px 0}.personal-actions .quiet-btn{font-size:11px;padding:6px 8px}.personal-actions .start-reading{font-size:12px}.editor-source textarea{padding:14px;font-size:14px}.personal-tabs a{padding:8px 12px;font-size:13px}}
-@media(prefers-reduced-motion:reduce){.module-card{transition:none}}
-@media print{.article-details,.file-details{display:none}.article{max-width:none;padding:0}.article p,.article li{font-size:10pt;line-height:1.55}.article h1{font-size:20pt}.article h2{font-size:14pt}.article h3{font-size:12pt}.article table,.article code{font-size:9pt}}
+.toc b{padding-left:14px}
+.toc a{padding:7px 10px 7px 14px;border-left:2px solid transparent}
+.toc a[data-depth="3"]{padding-left:25px;font-size:11px}
+.toc a[aria-current="location"]{color:#076674;background:#e8f3f4;border-left-color:var(--accent);font-weight:600}
+
+@media(max-width:1100px){
+  .personal-editor-grid{grid-template-columns:1fr}
+  .editor-view-switch{display:flex}
+  .personal-editor-grid[data-view="source"] .editor-preview,.personal-editor-grid[data-view="preview"] .editor-source{display:none}
+  .editor-preview{min-height:320px}
+  .personal-actions{gap:7px}
+  .personal-actions #personal-dirty{margin-left:0}
+}
+
+@media(max-width:650px){
+  .workspace{padding-left:18px;padding-right:18px}
+  #breadcrumb{flex-basis:100%;font-size:11px}
+  .topbar{padding-left:18px;padding-right:18px}
+  .article{padding:23px 20px}
+  .article h1{font-size:24px}
+  .article h2{font-size:20px}
+  .personal-toolbar{padding:9px 0}
+  .personal-actions .quiet-btn{font-size:11px;padding:6px 8px}
+  .personal-actions .start-reading{font-size:12px}
+  .editor-source textarea{padding:14px;font-size:14px}
+  .personal-tabs a{padding:8px 12px;font-size:13px}
+}
+
+@media print{
+  .article-details,.file-details{display:none}
+  .article{max-width:none;padding:0}
+  .article p,.article li{font-size:10pt;line-height:1.55}
+  .article h1{font-size:20pt}
+  .article h2{font-size:14pt}
+  .article h3{font-size:12pt}
+  .article table,.article code{font-size:9pt}
+}
 
 /* Package usage and reading visibility are separate controls. */
 .package-summary,.manager-actions,.package-filter{display:flex;align-items:center;justify-content:space-between;gap:14px}.package-summary{margin:18px 0}.package-summary p,#manager-status,.manager-help{font-size:12px;color:var(--muted)}.manager-actions{justify-content:flex-end;flex-wrap:wrap}#manager-status:empty{display:none}.package-filter{margin:20px 0}.package-filter input{min-width:0;flex:1}.package-filter input,.package-filter select{border:1px solid #cdd9e1;border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink);font-size:13px}.package-list{display:grid;gap:16px}.package-card{min-width:0;border:1px solid var(--line);border-radius:13px;background:white;padding:22px 24px}.package-heading{display:flex;justify-content:space-between;gap:14px}.package-type{color:var(--accent);font-size:10px;font-weight:600;letter-spacing:1px}.package-heading h3{font-size:20px;margin:5px 0 17px;line-height:1.5}.package-states{display:grid;grid-template-columns:1fr 1fr;gap:20px}.package-state{min-width:0}.package-state-label{display:inline-block;color:var(--muted);font-size:12px;margin-right:10px}.package-state .badge{font-size:11px}.badge.muted{color:#657481;background:#f1f4f6;border-color:#dee5ea}.package-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;min-height:38px}.package-controls label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.package-controls select{max-width:210px;min-width:100px;background:white;border:1px solid #ccd9e1;border-radius:7px;color:var(--ink);padding:6px 9px;font-size:12px}.package-toggle{border:1px solid #bcd5db;border-radius:7px;padding:6px 15px;color:#166c79;background:#f3f9fa;font-size:12px}.package-toggle:disabled,.package-controls select:disabled{opacity:.5}.package-display{display:flex;align-items:center;gap:8px;min-height:38px;margin-top:12px;font-size:12px;color:var(--ink)}.package-display input{width:16px;height:16px;accent-color:var(--accent)}.package-state-note{font-size:12px;color:var(--muted)}.package-manuals{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-top:17px;font-size:12px}.package-manuals span{color:var(--muted)}.package-details{border-top:1px solid var(--line);margin-top:17px;padding-top:12px;font-size:12px}.package-details summary{cursor:pointer;color:var(--muted);width:fit-content}.package-id{display:block;margin-top:12px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.package-version-list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:9px}.package-version-list li{display:grid;grid-template-columns:65px minmax(0,1fr) auto;align-items:baseline;gap:12px}.package-version-list code{color:var(--muted);overflow-wrap:anywhere;font-size:11px}.package-version-list a{font-size:12px}.manager-help{margin-top:20px;line-height:1.8}.package-filter select{max-width:40%}
 @media(max-width:650px){.package-summary{align-items:flex-start;flex-direction:column;gap:8px}.package-card{padding:19px}.package-states{grid-template-columns:1fr;gap:17px}.package-state+.package-state{border-top:1px solid #edf1f4;padding-top:15px}.package-controls{gap:8px}.package-controls select{max-width:160px}.package-filter{gap:8px}.package-filter input,.package-filter select{padding:9px;font-size:12px}.package-version-list li{grid-template-columns:55px minmax(0,1fr)}.package-version-list a{grid-column:2}.package-manuals{gap:10px}.package-heading h3{font-size:19px}}
 @media print{#packages,.package-summary,.package-filter,.package-list{display:none!important}}
+
+/* Authoring desk and reading scopes. */
+:root{--ink:#203937;--muted:#596e6a;--nav:#163a39;--line:#d9e2dd;--bg:#f5f7f5;--accent:#146d60;--soft:#e6f3ec;--gold:#986431;--radius:13px}
+body{font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+a{color:#126d62}
+:focus-visible{outline:3px solid #c88534;outline-offset:3px}
+.rail{background:var(--nav);color:#ecf6ef}
+.brand-mark{background:#28504a;border-color:#52746b;border-radius:12px}
+.brand small,.rail-label,.rail-foot,.rail-foot .build-details{color:#abc7bc}
+.rail select{background:#234946;color:white;border-color:#54766f;font-size:13px}
+.rail-home,.rail-home:hover,.rail-home[aria-current=page],.rail-links a[aria-current=page]{background:#29534e;border-color:#71988b;color:#fff}
+.rail-home:not([aria-current]):not(:hover){background:transparent;border-color:#40635f}
+.rail-label{margin:26px 10px 10px;letter-spacing:.14em;font-size:12px}
+.rail-links{gap:3px;margin:0;min-width:0;display:flex;flex-direction:column}
+.rail-links a,.rail-ai summary,.space-switch-label{font-size:13px;color:#d5e6df;overflow-wrap:anywhere}
+.rail-links a:hover,.rail-ai summary:hover{background:#315955;border-radius:6px}
+.rail-group{color:#9abcb2}
+.rail-foot{margin-top:auto;padding-top:36px}
+.rail-foot .local-badge{color:#a0e0c6}
+.topbar{background:#ffffffeb;height:auto;min-height:61px}
+.quiet-btn{border-color:var(--line);font-size:12px;border-radius:8px;color:#28554e}
+.quiet-btn:hover:not(:disabled){background:#eaf3ee;border-color:#77a294}
+.crumb,.crumb a,.status{color:var(--muted)}
+.crumb a:hover{color:var(--accent)}
+#breadcrumb{overflow-wrap:anywhere}
+#hero{isolation:isolate;position:relative;overflow:hidden;background:#f7f4e9;border:1px solid #d9e0d5;padding:26px 34px;min-height:164px;margin:0 0 15px;border-radius:16px}
+.vista{display:block;position:absolute;inset:0 0 0 auto;width:72%;height:100%;z-index:-1;pointer-events:none}
+.hero-copy{position:relative}
+.eyebrow{color:var(--accent)}
+.hero h1{font-size:clamp(30px,2.65vw,46px);margin:3px 0;letter-spacing:.035em;font-weight:700}
+.hero .eyebrow{font:600 11px/1.5 "Segoe UI",sans-serif;letter-spacing:.18em}
+.workspace-count{padding:0;display:inline;background:transparent;border:0;color:#526960;font-size:13px}
+#workspace{max-width:1480px;padding-top:24px}
+.searchbox{margin:0 0 22px;padding:10px 16px;border-color:#c7d7cf;box-shadow:0 2px 4px #28453704}
+.searchbox select{max-width:148px;font-size:13px}
+.search-symbol{color:var(--accent);flex:none}
+.searchbox:focus-within{border-color:#5b9889;box-shadow:0 0 0 3px #16604912}
+.searchbox input::placeholder{color:#667c79}
+.search-item{border-color:var(--line)}
+.search-item:hover{background:#f1f9f2}
+.search-item mark{color:#543311;background:#ffe8b7}
+.desk-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.desk-heading h2,#guide-heading{font-size:19px;font-weight:650;margin:0;line-height:1.6}
+.desk-heading a,.task-practice a{font-size:13px;text-decoration:none;font-weight:600}
+.desk-heading a:hover,.task-practice a:hover,.reader-nav a:hover,.ai-doc:hover{text-decoration:underline}
+.task-body{border:1px solid var(--line);background:white;border-radius:14px;box-shadow:0 4px 12px #193c3003}
+#task-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line);padding:0 14px;gap:6px}
+#task-tabs button{border:0;background:none;padding:12px 3px;color:#5c726f;display:block;font-size:14px;white-space:nowrap;position:relative}
+#task-tabs button:hover{color:#075947;background:#f8fbf9}
+#task-tabs button[aria-selected=true]{color:#0e6656;font-weight:700}
+#task-tabs button[aria-selected=true]::after{content:"";position:absolute;inset:auto 16% -1px;height:3px;border-radius:2px;background:#268474}
+.task-detail{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(22px,3vw,48px);padding:22px 26px 24px}
+.task-detail>*{min-width:0}
+.task-practice h3{font-size:18px;line-height:1.5;margin:0;color:var(--ink);font-weight:650}
+.task-practice ol{list-style:none;margin:13px 0;display:grid;padding:0;gap:7px;counter-reset:steps}
+.task-practice li{display:flex;align-items:baseline;gap:10px;color:#445c58;font-size:14px;line-height:1.7;counter-increment:steps}
+.task-practice li:before{content:counter(steps);display:inline-grid;place-items:center;font:600 12px/20px "Segoe UI",sans-serif;min-width:20px;background:#eaf3ee;border-radius:50%;color:#257264}
+.task-practice a{display:inline-block;margin-right:15px}
+.task-request{align-self:start;border-left:1px solid var(--line);padding-left:clamp(18px,2.4vw,36px)}
+.request-bar,.request-footer{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.request-bar label{font-size:14px;font-weight:650}
+.request-bar select{border:1px solid #c8d9d0;background:#f5f9f6;border-radius:7px;padding:4px 8px;color:#28564b;font-size:13px}
+.task-request input,.task-request textarea{font:14px/1.75 "Segoe UI","Microsoft YaHei UI",sans-serif;margin:9px 0;width:100%;display:block;border:1px solid #cedad3;border-radius:8px;padding:9px 12px;resize:vertical;background:#fbfcfb;color:var(--ink)}
+.task-request textarea{min-height:86px}
+.task-request input:focus,.task-request textarea:focus{outline:2px solid #6ba793}
+.request-target{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);white-space:nowrap}
+.request-target input{min-width:0;margin-bottom:0}
+.request-footer{gap:10px;flex-wrap:wrap;font-size:12px}
+.request-output{margin:12px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #28806b;padding:8px 12px;font-size:13px;color:#34524b;background:#f0f7f3}
+.reset-request:disabled{opacity:.6}
+.request-footer button{border:0;font-weight:600;border-radius:7px;line-height:1.7}
+.reset-request{color:#526963;background:none;padding:5px 0}
+.reset-request:hover{color:var(--accent);text-decoration:underline}
+.copy-request{color:#fff;background:#156c5c;padding:7px 16px}
+.copy-request:hover:not(:disabled){background:#0c5548}
+.copy-request:disabled{background:#e1e7e4;color:#53655d}
+#request-status{margin-left:auto;color:var(--muted)}
+#guide-heading{margin:24px 0 12px}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:14px}
+.module-card{--module-color:#126b5d;--module-tint:#e9f5ef;min-width:0;background:var(--paper);color:var(--ink);text-decoration:none;border:1px solid var(--line);min-height:0;display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;padding:19px;border-radius:12px}
+.module-card-top{grid-row:1/3;display:flex;align-items:center}
+.module-card h2,.module-card p{margin:0;grid-column:2}
+.module-card h2{font-size:16px}
+.module-card p{font-size:12px}
+.module-card:after{content:"→";grid-column:3;grid-row:1/3;color:var(--module-color);font-size:18px}
+.workspace-tools{margin:18px 0 0}
+#home-tools{border-top:1px solid var(--line);padding-top:18px;gap:14px}
+#home-tools a{background:transparent;border:none;padding:0 5px}
+#home-tools strong{color:#26594e}
+#home-tools a:hover strong{text-decoration:underline}
+#home-tools span{margin:2px 0;font-size:12px}
+.home-credit,.home-credit span{color:#596e66}
+.reader-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:0 0 18px;font-size:13px}
+.reader-nav a{text-decoration:none}
+.article[data-audience=ai]{border-top:4px solid #84613a}
+.article[data-audience=ai]>.eyebrow{color:#80582e}
+.article blockquote{border-color:#38897c;background:#eef6f2}
+.article pre{background:#1e3938}
+.toc a[aria-current=location]{color:#135f52;border-color:var(--accent)}
+.ai-disclosure{padding:16px 22px;margin:15px 0 0;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.ai-disclosure h2,.ai-disclosure summary{font-size:16px;font-weight:650;margin:0}
+.ai-disclosure p,#ai-only{font-size:13px;color:var(--muted)}
+#guide-ai-count{padding-left:6px;color:var(--muted);font-size:12px}
+.ai-doc{display:block;padding:8px 0;font-size:14px;text-decoration:none}
+.rail-ai{border-top:1px solid #50736b;padding:10px 0;margin-top:10px}
+.rail-ai a{display:block}
+.rail-ai summary{padding:7px 10px;cursor:pointer}
+.ai-disclosure summary{cursor:pointer}
+
+@media(min-width:1650px){
+  #hero{min-height:208px}
+}
+
+@media(max-width:1160px){
+  .task-detail{gap:18px;padding:20px}
+  .module-card{padding:14px;gap:2px 10px}
+  .module-card:after{display:none}
+  .task-practice li,.task-request textarea{font-size:13px}
+  .task-practice h3{font-size:16px}
+}
+
+@media(max-width:1050px){
+  .topbar{padding-top:12px;padding-bottom:12px}
+  .module-card{grid-template-columns:auto 1fr}
+  .module-card p{grid-column:1/-1;margin-top:8px}
+}
+
+@media(max-width:900px){
+  .topbar{min-height:58px}
+  .vista{width:76%}
+  .module-card p{margin-top:4px}
+  #hero{padding:22px;min-height:144px}
+}
+
+@media(max-width:760px){
+  .task-detail{grid-template-columns:1fr}
+  .task-request{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}
+  #task-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px;padding:6px 10px}
+  #task-tabs button{font-size:13px;padding:8px 0;border-radius:7px}
+  #task-tabs button[aria-selected=true]{background:#e9f3ee}
+  #task-tabs button[aria-selected=true]::after{display:none}
+  .module-grid{grid-template-columns:1fr;gap:10px}
+  .module-card p{grid-column:2;margin:0}
+  .module-card:after{display:block}
+  .workspace-tools{grid-template-columns:1fr}
+  .topbar{flex-wrap:wrap;gap:6px}
+  .top-actions{flex-wrap:wrap}
+  .searchbox{margin-bottom:18px;padding:10px}
+  .searchbox select{font-size:12px;max-width:115px}
+}
+
+@media(max-width:600px){
+  #workspace{padding-top:14px}
+  .quiet-btn{font-size:11px}
+  #hero{padding:17px;min-height:116px;border-radius:12px;margin-bottom:12px}
+  .hero h1{font-size:24px;line-height:1.5}
+  .hero .eyebrow{font-size:9px}
+  .workspace-count{font-size:11px}
+  .hero-copy{background:linear-gradient(90deg,#f7f4e9 70%,transparent);margin:-17px;padding:19px 41px 19px 17px}
+  .vista{width:78%;height:100%;right:-7%}
+  .desk-heading h2,#guide-heading{font-size:17px}
+  .desk-heading a,.task-practice a{font-size:12px}
+  .task-detail{padding:15px;gap:14px}
+  .task-practice ol{margin:11px 0}
+  .task-practice li{gap:8px;line-height:1.67}
+  .task-request textarea{font-size:14px}
+  .request-footer{font-size:12px}
+  .copy-request{padding:7px 12px}
+  .request-footer{gap:6px 10px}
+  #request-status{font-size:11px}
+  .reader-nav{font-size:12px}
+  #home-tools{grid-template-columns:1fr;gap:8px}
+  #home-tools span{display:inline;margin-left:12px}
+  .searchbox input{font-size:13px}
+  .searchbox select{max-width:98px}
+  .searchbox{gap:6px}
+  .article h1{font-size:22px}
+  .article h2{font-size:18px}
+  .article p,.article li{font-size:15px}
+}
+
+@media(max-width:420px){
+  .request-footer #request-status{order:5;margin:0;width:100%}
+  .request-footer .copy-request{margin-left:auto}
+}
+
+@media print{
+  .reader-nav,.ai-disclosure{display:none!important}
+  #workspace{padding:0}
+  .article[data-audience=ai]{border:0}
+}
 </style></head>
 <body><a class="skip" href="#wiki01">跳到使用手册</a>
 <aside class="rail" id="rail" aria-label="资料空间导航">
- <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">L</span><span><strong>LetsGal</strong><small>KNOWLEDGE WORKSPACE</small></span></a>
+ <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path fill="#e9d29d" d="M5 24 8 6l7 3-3 11 9 1 4 5z"/><path fill="#f7f4eb" d="M16 18 19 5l9 5z"/></svg></span><span><strong>LetsGal</strong><small>AUTHORING KIT</small></span></a>
  <a class="rail-home" id="rail-home" href="#home"><span aria-hidden="true">⌂</span> 主页</a>
  <label class="space-switch-label" for="space-switcher">切换资料空间</label><select id="space-switcher" aria-label="切换资料空间"><option value="home">工作台 · 全部资料</option></select>
  <div id="rail-version-wrap" hidden><label class="space-switch-label" for="reading-version">阅读版本</label><select id="reading-version" aria-label="阅读版本"></select></div>
  <p class="rail-label" id="rail-context">工作台</p><nav id="rail-chapters" class="rail-links" aria-label="当前空间目录"></nav>
- <div class="rail-foot"><span class="local-badge">● 本地资料 · 离线搜索</span><b>3.5.1 <span id="edition-state"></span></b><details class="build-details"><summary>版本详情</summary><code>20261204-authoring351</code></details></div>
+ <div class="rail-foot"><span class="local-badge">● 本地资料 · 离线搜索</span><b>3.5.2 <span id="edition-state"></span></b><details class="build-details"><summary>版本详情</summary><code>20261212-authoring352</code></details></div>
 </aside>
 <div class="shell"><header class="topbar"><div class="crumb"><button type="button" class="quiet-btn menu-btn" id="menu-toggle" aria-controls="rail" aria-expanded="false" aria-label="展开导航">☰</button><div class="history-controls" aria-label="浏览记录"><button id="nav-back" class="quiet-btn" type="button" disabled aria-label="上一步：返回上一个界面">← 上一步</button><button id="nav-forward" class="quiet-btn" type="button" disabled aria-label="下一步：前进到后一个界面">下一步 →</button></div><span class="crumb-divider"> / </span><nav id="breadcrumb" aria-label="当前位置">主页</nav></div><div class="top-actions"><a class="quiet-btn" id="edit-personal" href="#personal-edit/requirements" hidden>编辑个人资料</a><button type="button" class="quiet-btn" id="load-library">预览资料</button><button type="button" class="quiet-btn" id="print-manual">打印全部</button></div></header>
 <main class="workspace" id="workspace">
- <div class="hero workbench-ui" id="hero"><div><div class="eyebrow">LETSGAL / KNOWLEDGE WORKSPACE</div><h1>你的创作资料工作台</h1><p>从三个模块进入资料；每份指南都有自己的目录与阅读空间。</p></div><span id="workspace-count" class="workspace-count"></span></div>
- <div class="searchbox workbench-ui" role="search"><span class="search-symbol" aria-hidden="true">⌕</span><input id="search" type="search" maxlength="120" placeholder="搜索全部指南、方法与资料…" aria-label="搜索工作台" autocomplete="off"><kbd>Ctrl K</kbd><select id="search-scope" aria-label="搜索范围"><option value="all">全部工作台</option><option value="current" disabled>当前指南</option><option value="main">主体</option><option value="skills">Skill Wiki</option><option value="personal">个性化</option></select><button class="clear-search" id="clear-search" aria-label="清空搜索" type="button" hidden>×</button></div>
+ <header class="hero workbench-ui" id="hero"><svg class="vista" viewBox="0 0 650 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="#c7dbd4"/><stop offset=".62" stop-color="#fbe3ba"/><stop offset="1" stop-color="#ebbf90"/></linearGradient>
+  <linearGradient id="river" x2="20%" y2="100%"><stop stop-color="#f5d6ac"/><stop offset=".56" stop-color="#9ec0b3"/><stop offset="1" stop-color="#689893"/></linearGradient>
+  <linearGradient id="mist"><stop stop-color="#f7f4e9"/><stop offset=".23" stop-color="#f7f4e9" stop-opacity=".68"/><stop offset=".62" stop-color="#f7f4e9" stop-opacity="0"/></linearGradient>
+  <g id="fir"><path d="M1 0L-4 14 -1 12 -8 24 -3 22 -10 34 -4 32 -13 45 -2 43 -2 51 2 51 2 43 12 45 5 33 10 35 4 22 8 25 3 13 6 14Z"/></g>
+  <g id="grove"><use href="#fir" transform="translate(0 17) scale(.69)"/><use href="#fir" transform="translate(13 -3)"/><use href="#fir" transform="translate(28 10) scale(.8)"/><use href="#fir" transform="translate(38 21) scale(.6)"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0H650V180H0Z"/>
+ <circle cx="413" cy="64" r="40" fill="#fff2ca" opacity=".32"/><circle cx="413" cy="64" r="30" fill="#fff6d8"/>
+ <g fill="#fff5d8" opacity=".74"><path d="M84 49h176l-40-4-18 1-22-6-32 6zM380 72h147l-45-4-29-7-16 4-15-1zM505 24h122l-37-4-14 1-11-4z"/></g>
+ <path fill="#abb9a4" d="M0 49 84 63 143 39 181 46 202 40 260 67 296 51 360 92 402 79 443 86 495 52 521 69 570 47 606 74 650 53V142H0Z"/>
+ <path fill="#879e90" d="M0 60 78 71 169 61 230 79 251 73 302 96 337 89 371 102 433 101 468 92 504 66 526 61 585 31 650 64V132H0Z"/>
+ <path fill="#4f7e77" d="M0 77 116 53 184 71 242 91 311 102 352 124 454 118 491 105 526 80 548 83 584 63 650 78V141H0Z"/>
+ <g fill="#4f7e77"><use href="#grove" transform="translate(508 74) scale(.52)"/><use href="#grove" transform="translate(531 68) scale(.5)"/><use href="#grove" transform="translate(248 75) scale(.44)"/></g>
+ <path fill="url(#river)" d="M0 113H650V180H0Z"/>
+ <path d="M400 114h32m-47 4h41m-14 4h17m-37 6h30m-47 4h38m-7 7h30m-52 7h31m-21 7h38m-88 10h54" stroke="#fff2c6" stroke-width="2" stroke-linecap="round"/>
+ <path d="M308 117h49m-40 9h58m-115 12h71m113-13h107m-121 24h88m-184 8h31m17 16h86" stroke="#608b80" opacity=".63"/>
+ <path fill="#315f5d" d="M0 78q84-48 187 22l42 7 62 28 44 6-13 6-65 4L0 149Zm650-37L597 61 570 89 539 103 503 125 463 132 485 138 650 132Z"/>
+ <g fill="#315f5d"><use href="#grove" transform="translate(550 68) scale(.76)"/><use href="#grove" transform="translate(580 34) scale(1.2)"/><use href="#grove" transform="translate(225 84) scale(.79)"/><use href="#grove" transform="translate(259 103) scale(.55)"/></g>
+ <g fill="#234847"><path fill-rule="evenodd" d="M250 133Q384 58 515 123V139H450Q389 69 324 143H250Z"/><path d="M253 119Q386 45 520 112" fill="none" stroke="#294f4a" stroke-width="3"/><path d="M276 106v16m26-28v17m26-26v17m28-23v17m29-19v16m29-16v16m28-11v16m26-8v17m26-9v17" stroke="#294f4a" stroke-width="3"/>
+ <path d="M355 91l6-11-2-10 7 1 3 11 3 9Zm6-20 5-1 1-4-3-4-4 3Z"/><path d="M364 54v23" stroke="#473c36" stroke-width="1.5"/><path d="M343 66q16-25 41-3l-10 1-9 3-11-1z" fill="#bc5635"/><path d="M365 54q-6 1-11 12m11-12q7 2 9 10" stroke="#ef9f6d" stroke-width="1" fill="none"/>
+ <path d="M0 94 144 128 224 130 308 154 276 162 181 171 150 180H0Zm650-41-30 26-35 42-39 10-54 24-19 9 35 2-47 14h189Z"/>
+ <use href="#grove" transform="translate(577 79) scale(1.5)"/><use href="#grove" transform="translate(610 -9) scale(2.8)"/><use href="#grove" transform="translate(533 107) scale(.8)"/></g>
+ <g fill="none" stroke="#355751" stroke-width="1.5" stroke-linecap="round"><path d="M287 33q5-2 9 3 2-6 9-6m-29 12q4-1 6 2 1-3 5-4m25-15q4-1 7 2 2-4 6-4"/></g>
+ <path fill="url(#mist)" d="M0 0H650V180H0Z"/>
+</svg><div class="hero-copy"><div class="eyebrow">LETSGAL STUDIO</div><h1>创作工作台</h1><span id="workspace-count" class="workspace-count"></span></div></header>
+ <div class="searchbox workbench-ui" role="search"><svg class="search-symbol" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></svg><input id="search" type="search" maxlength="120" placeholder="搜索创作指南…" aria-label="搜索工作台" autocomplete="off"><kbd>Ctrl K</kbd><select id="search-scope" aria-label="搜索范围"><option value="all">全部创作指南</option><option value="ai" hidden disabled>全部 AI 参考</option><option value="current-ai" hidden disabled>本指南 AI 参考</option><option value="current" disabled>当前指南</option><option value="main">引擎创作</option><option value="skills">插件指南</option><option value="personal">个性化</option></select><button class="clear-search" id="clear-search" aria-label="清空搜索" type="button" hidden>×</button></div>
  <p id="status" class="status" role="status" aria-live="polite"></p>
  <section id="search-results" class="search-results workbench-ui" aria-label="搜索结果" hidden><div class="search-title"><span id="search-count" role="status" aria-live="polite"></span><span>打开结果，进入对应指南</span></div><div id="result-list"></div></section>
  <div id="home-view" class="workbench-ui">
+  <section class="task-desk" id="task-desk" aria-labelledby="task-heading">
+   <header class="desk-heading"><h2 id="task-heading">从一件事开始</h2><a href="#wiki01">首次使用 →</a></header>
+   <div class="task-body">
+    <div id="task-tabs" role="tablist" aria-label="创作任务"></div>
+    <div class="task-detail" id="task-detail" role="tabpanel" tabindex="0">
+     <div class="task-practice"><h3 id="task-title"></h3><ol id="task-steps"></ol><a id="task-guide" href="#wiki03"></a></div>
+     <div class="task-request">
+      <div class="request-bar"><label for="request-text">给 AI 的需求</label><select id="request-mode" aria-label="本次允许的操作"><option value="draft">只给建议</option><option value="inspect">只读核对</option><option value="edit">限定修改</option></select></div>
+      <label class="request-target" id="request-target-row" hidden>可改范围<input id="request-target" autocomplete="off" maxlength="240" placeholder="写明工程、对象和允许的改动" required></label>
+      <textarea id="request-text" spellcheck="false" rows="3" autocomplete="off"></textarea>
+      <div class="request-footer"><button type="button" class="reset-request" id="request-preview" aria-expanded="false" aria-controls="request-output">预览全文</button><button type="button" class="reset-request" id="request-reset">还原示例</button><span id="request-status" role="status">仅复制，不会发送</span><button type="button" class="copy-request" id="request-copy">复制需求</button></div>
+      <div class="request-output" id="request-output" hidden></div>
+      <textarea id="request-fallback" readonly hidden aria-label="手动复制完整需求"></textarea>
+     </div>
+    </div>
+   </div>
+  </section>
+  <h2 id="guide-heading">我的资料</h2>
   <div id="module-grid" class="module-grid"></div>
   <section id="module-directory" hidden><header class="module-heading"><div><div class="eyebrow" id="module-eyebrow"></div><h1 id="module-title"></h1><p id="module-description"></p></div><a class="quiet-btn" id="module-personal-edit" href="#personal-edit/requirements" hidden>编辑我的个人包</a></header>
   <div id="space-grid" class="space-grid"></div><div id="spaces-empty" class="empty" hidden><h3>这里还没有可阅读的空间</h3><p>可以在包管理中调整展示，或接入新的资料。</p><a href="#packages">前往包管理 →</a></div>
-  </section><div class="workspace-tools" id="home-tools"><a href="#packages"><strong>管理资料包</strong><span>启用、暂停、版本与展示</span></a><a href="#help"><strong>使用与接入</strong><span>让自己的资料成为独立空间</span></a><a href="#all"><strong>完整阅读与打印</strong><span>查阅当前可见的全部正文</span></a></div>
+  </section><div class="workspace-tools" id="home-tools"><a href="#packages"><strong>管理资料包</strong><span>启用、暂停、版本与展示</span></a><a href="#help"><strong>使用与接入</strong><span>让自己的资料成为独立空间</span></a><a href="#all"><strong>阅读与打印</strong><span>汇总可见的创作指南</span></a></div>
   <p class="home-credit">创作者：<span>混合熵</span></p>
  </div>
- <section id="space-view" class="workbench-ui" hidden><header class="space-hero"><div class="eyebrow" id="space-category"></div><h1 id="space-title"></h1><p id="space-intro"></p><div id="space-meta"></div><a id="space-start" class="start-reading" href="#wiki01">开始阅读 →</a></header><div id="version-choice" class="version-choice" hidden></div><div id="guide-groups" class="guide-groups"></div></section>
+ <section id="space-view" class="workbench-ui" hidden><header class="space-hero"><div class="eyebrow" id="space-category"></div><h1 id="space-title"></h1><p id="space-intro"></p><div id="space-meta"></div><a id="space-start" class="start-reading" href="#wiki01">开始阅读 →</a></header><div id="version-choice" class="version-choice" hidden></div><p id="ai-only" hidden>这个版本只提供 AI 参考。可查阅编排资料，阅读不会启用任何包。</p><div id="guide-groups" class="guide-groups"></div>
+  <details id="guide-ai" class="ai-disclosure" hidden><summary>AI 参考 <span id="guide-ai-count"></span></summary><p>供查阅接口约束与编排规则。AI 实际读取的版本由工程和包管理决定。</p><div id="ai-links"></div></details></section>
+ <section id="ai-shelf" class="workbench-ui" hidden><header class="view-heading"><div class="eyebrow">REFERENCE</div><h1>AI 参考</h1><p>按指南和阅读版本查阅。打开文档不会更改任何包的启停和选版。</p></header><div id="ai-catalog"></div></section>
  <section id="help-view" class="workbench-ui" hidden><header class="view-heading"><div class="eyebrow">WORKSPACE / HELP</div><h1>使用与接入</h1><p>安装和使用资料包，或为自己的指南建立独立空间。</p></header><div class="workspace-tools"><a href="#wiki09"><strong>使用插件指南</strong><span>版本匹配与按需读取</span></a><a href="#wiki10"><strong>接入资料与包管理</strong><span>本机管理、导览声明与自动汇总</span></a><a href="#wiki11"><strong>使用创作参考</strong><span>选择适合自己作品的方法</span></a></div></section>
  <section id="packages" class="workbench-ui" hidden><header class="view-heading"><div class="eyebrow">PACKAGE MANAGER</div><h2>包管理</h2><p>管理 AI 使用的资料包，以及它们在总 Wiki 中的展示。</p></header><div class="package-summary"><p id="manager-mode"></p><div class="manager-actions"><button id="packages-refresh" class="quiet-btn" type="button">刷新状态</button><button id="manager-stop" class="quiet-btn" type="button" hidden>退出管理</button></div></div><p id="manager-status" role="status" aria-live="polite"></p><div class="package-filter"><input id="package-search" type="search" placeholder="查找包名称或 ID" aria-label="查找资料包"><select id="package-kind" aria-label="筛选包类型"><option value="all">全部包</option><option value="addon">附属 Skill</option><option value="plugin-guide">插件指南</option><option value="personal">个人资料</option></select></div><div id="package-list" class="package-list"></div><p class="manager-help">启用控制 AI 的后续按需读取；“暂停时仍显示 Wiki”只影响手册。插件指南按实际工程版本匹配。<a href="#wiki10">接入其他包与启动说明 →</a></p></section>
 
  <section id="personal-editor" class="workbench-ui" hidden><header class="view-heading"><div class="eyebrow">PERSONAL / EDITOR</div><h1>编辑我的个人包</h1><p>保存自己的长期要求、记忆和指南。</p></header><nav class="personal-tabs" aria-label="个人资料页面"><a href="#personal-edit/requirements">我的要求</a><a href="#personal-edit/memory">长期记忆</a><a href="#personal-edit/guide">我的指南</a></nav><p id="personal-mode"></p><details class="file-details"><summary>文件位置</summary><code id="personal-path"></code></details><div id="personal-conflict" hidden><h2>文件已在其他位置修改</h2><p>你的草稿保留在编辑区。请对照最新保存内容；需要采用最新版本时再载入。</p><pre id="personal-latest"></pre><button id="personal-merge" type="button" class="quiet-btn" hidden>已核对，继续编辑草稿</button></div><div class="personal-toolbar"><div class="personal-actions"><button id="personal-save" type="button" class="start-reading" disabled>保存</button><button id="personal-cancel" type="button" class="quiet-btn" disabled>取消修改</button><button id="personal-reload" type="button" class="quiet-btn" disabled>载入已保存内容</button><span id="personal-dirty"></span></div><p id="personal-status" role="status" aria-live="polite"></p></div><div class="editor-view-switch" role="group" aria-label="编辑器视图"><button type="button" class="quiet-btn" id="editor-show-source" aria-pressed="true" aria-controls="editor-source">编辑</button><button type="button" class="quiet-btn" id="editor-show-preview" aria-pressed="false" aria-controls="editor-preview">预览</button></div><div class="personal-editor-grid" data-view="source"><label class="editor-source" id="editor-source">Markdown 正文<textarea id="personal-content" spellcheck="false" aria-label="个人资料 Markdown 正文" disabled></textarea></label><section class="editor-preview" id="editor-preview"><h2>预览</h2><div id="personal-preview" class="personal-preview-body"></div></section></div></section>
  <section id="unavailable-view" class="empty workbench-ui" hidden><h1>这份资料当前无法阅读</h1><p>资料可能尚未接入，或已在包管理中隐藏。可以核对展示设置，或返回主页选择其他指南。</p><a href="#packages">查看包管理 →</a></section>
- <div id="reader-view"><a class="reader-back workbench-ui" id="reader-back" href="#main">← 返回指南首页</a><div class="reader-wrap"><div class="all-articles" id="articles"><article class="article" id="guide-home" data-area="main" data-source="MANUAL.md"><h1 id="guide-home--letsgal-创作-wiki-工作台">LetsGal 创作 Wiki 工作台</h1>
-<p><strong>3.5.1 / 20261204-authoring351</strong>。Stable 载荷 3.5.1 面向 Studio 3.5 正式系列，兼容 3.0 正式系列；Beta 载荷 2.9.2 面向 2.9 Beta，保留 2.8 Beta 兼容路线。前两位随主要目标系列，第三位由本项目用于修订。本包帮助 AI 按任务制作并核对工程；Skill 安装不包含引擎或 MCP。</p>
+ <div id="reader-view"><a class="reader-back workbench-ui" id="reader-back" href="#main">← 返回指南首页</a><div class="reader-nav workbench-ui" id="reader-nav" hidden></div><div class="reader-wrap"><div class="all-articles" id="articles"><article class="article" id="guide-home" data-area="main" data-source="MANUAL.md"><h1 id="guide-home--letsgal-创作-wiki-工作台">LetsGal 创作 Wiki 工作台</h1>
+<p><strong>3.5.2 / 20261212-authoring352</strong>。Stable 载荷 3.5.2 面向 Studio 3.5 正式系列，兼容 3.0 正式系列；Beta 载荷 2.9.3 面向 2.9 Beta，保留 2.8 Beta 兼容路线。前两位随主要目标系列，第三位由本项目用于修订。本包帮助 AI 按任务制作并核对工程；Skill 安装不包含引擎或 MCP。</p>
 <h2 id="guide-home--总工作台与资料空间">总工作台与资料空间</h2>
-<p><a href="#home">打开离线工作台</a>。首页提供“主体／Skill Wiki／个性化”三个模块，也可直接搜索全部正文。主体放主 Skill 手册，Skill Wiki 放插件及功能型附属资料，个性化先提供“我的个人包”，再提供其他个人资料与可选创作参考。主 Skill 与其他指南共用相同的阅读布局。</p>
+<p><a href="#home">打开离线工作台</a>。首页先选想做的事，看一遍操作和预期效果，再按需要编辑右侧示例。复制前核对范围，切换任务时会回到“只给建议”。工作台不会替你发送需求，也不会直接改作品。</p>
+<p>“引擎创作”收录主手册，“插件指南”按插件和版本查找用法，“个性化”放个人资料和创作参考。阅读与搜索默认面向创作者。挂载包中的 AI 编排指令另见“AI 参考”，共用的参数说明仍可从指南查到。</p>
 <p>进入一份指南后，侧栏显示该空间当前阅读版本的目录。通过侧栏顶部切换模块或指南，点击“主页”回到总览；顶部“上一步／下一步”沿实际浏览记录返回与前进。每个空间有自己的首页、导览分组和正文目录；多版本资料在空间内选择阅读版本。</p>
 <p>阅读选版只改变当前页面；AI 实际使用的版本、启停与暂停展示由包管理保存。插件和私人资料按<a href="#wiki10">接入说明</a>汇入自己的工作台，公共包只带通用正文与空白个人包模板。个人包的填写、保存和优先关系见<a href="#wiki06">个人资料</a>。</p>
 <h2 id="guide-home--快速开始">快速开始</h2>
 <p>完整解压后运行 Install.cmd，选择通道和实际 Agent 目录，检查安装；打开 AI 新会话，要求它实际读取 letsgal-authoring 并报告路径、修订和通道。连接目标工程后，从一次局部改句开始。详细步骤见<a href="#wiki01">入门</a>。具备 Python 3.10+ 时，安装器会生成用户区 <code>workbench/MANUAL.html</code>，此后安装符合协议的附属包会自动接入。</p>
 <p>先备份作品并限制 AI 可写范围。Skill 备份与作品备份不同；见<a href="RISK-NOTICE.md">风险说明</a>。当前版本与旧版资料在<a href="https://github.com/recurse00-stack/letsgal-authoring-kit/releases">历史发行</a>。</p>
 <h2 id="guide-home--按任务阅读">按任务阅读</h2>
-<p>| 主题 | 你将完成什么 |</p>
-<p>| --- | --- |</p>
-<p>| <a href="#wiki01">1. 入门、安装与确认 AI 实际读取</a> | 装好 Skill 并确认 AI 读取来源 |</p>
-<p>| <a href="#wiki02">2. Stable／Beta、工程身份与 MCP</a> | 选版本、接对窗口、处理权限与断连 |</p>
-<p>| <a href="#wiki03">3. 一次完整的剧情修改与分支练习</a> | 完成双选项练习，再局部改字与加条件 |</p>
-<p>| <a href="#wiki04">4. 舞台、演出、多语言与配音</a> | 让配置进入剧情，核对声音和各语言 |</p>
-<p>| <a href="#wiki05">5. UI、数据和扩展选型</a> | 按用途选实现并核对实际效果 |</p>
-<p>| <a href="#wiki06">6. 个人偏好与作品约定</a> | 保存个人偏好，区分跨作品要求和当前作品规则 |</p>
-<p>| <a href="#wiki07">7. 排错、精确恢复与自测问题历史</a> | 核对操作结果、保留后来编辑，按需查阅本项目自测记录 |</p>
-<p>| <a href="#wiki08">8. 更新、切换、卸载与备份恢复</a> | 切换载荷、保留用户区、找回旧版本 |</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>主题</th>
+<th>你将完成什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#wiki01">1. 入门、安装与确认 AI 实际读取</a></td>
+<td>装好 Skill 并确认 AI 读取来源</td>
+</tr>
+<tr>
+<td><a href="#wiki02">2. Stable／Beta、工程身份与 MCP</a></td>
+<td>选版本、接对窗口、处理权限与断连</td>
+</tr>
+<tr>
+<td><a href="#wiki03">3. 一次完整的剧情修改与分支练习</a></td>
+<td>完成双选项练习，再局部改字与加条件</td>
+</tr>
+<tr>
+<td><a href="#wiki04">4. 舞台、演出、多语言与配音</a></td>
+<td>让配置进入剧情，核对声音和各语言</td>
+</tr>
+<tr>
+<td><a href="#wiki05">5. UI、数据和扩展选型</a></td>
+<td>按用途选实现并核对实际效果</td>
+</tr>
+<tr>
+<td><a href="#wiki06">6. 个人偏好与作品约定</a></td>
+<td>保存个人偏好，区分跨作品要求和当前作品规则</td>
+</tr>
+<tr>
+<td><a href="#wiki07">7. 排错、精确恢复与自测问题历史</a></td>
+<td>核对操作结果、保留后来编辑，按需查阅本项目自测记录</td>
+</tr>
+<tr>
+<td><a href="#wiki08">8. 更新、切换、卸载与备份恢复</a></td>
+<td>切换载荷、保留用户区、找回旧版本</td>
+</tr>
+<tr>
+<td><a href="#wiki09">9. 插件指南</a></td>
+<td>打开对应版本的人工教程或 AI 参考</td>
+</tr>
+<tr>
+<td><a href="#wiki10">10. 资料接入与包管理</a></td>
+<td>控制加载与展示，挂载更多指南</td>
+</tr>
+<tr>
+<td><a href="#wiki11">11. 创作参考</a></td>
+<td>选择适合当前作品的参考方法</td>
+</tr>
+</tbody>
+</table></div>
 <p>每个主题从准备、需求示例、预期结果、核对和差异处理展开。Markdown 分页是正文正本；<a href="#home">完整离线 HTML</a>内嵌同一正文，按空间或完整长页阅读，断网可搜索和打印。Wiki 内部链接直接跳到对应段落；API 参考和官方链接继续指向对应资料。</p>
 <h2 id="guide-home--查阅">查阅</h2>
 <p><a href="channels/stable/MANUAL.md">正式版差异</a> · <a href="channels/beta/MANUAL.md">Beta 差异</a> · <a href="COMPATIBILITY.md">安装目录兼容</a> · <a href="SOURCES.md">资料来源</a> · <a href="VALIDATION.md">验证范围</a> · <a href="HOST-VALIDATION.md">宿主证据</a> · <a href="PRIVACY.md">隐私</a></p>
@@ -129,7 +745,11 @@ html{scroll-padding-top:calc(var(--topbar-height,73px) + 22px)}
 <p>LetsGal Authoring Kit 是给 AI 使用的创作指南，帮助它选择接口、保留已有内容并检查结果。它不包含 LetsGal Studio、AI 模型或 MCP 服务。你仍在自己的 AI 工具中提出需求，在 Studio 中查看作品。</p>
 <h2 id="wiki01--准备什么">准备什么</h2>
 <p>准备完整解压的本包、能够访问本地文件的 AI 工具，以及作品的备份。只讨论故事可以暂不连接 Studio；实际修改工程还需<a href="#wiki02">确认版本、工程与 MCP</a>。Windows 安装器使用 PowerShell 5.1 或 7，可直接安装 Skill。版本检查脚本需要 Python 3.9+，带资料挂载和包管理的本机工作台需要 Python 3.10+。</p>
-<p>本包版本为 <strong>3.5.1 / 20261204-authoring351</strong>。Stable 对应 Studio <strong>3.5 正式系列，兼容 3.0 正式系列</strong>，Beta 对应 <strong>2.9 Beta 系列</strong>并兼容 <strong>2.8 Beta 系列</strong>。Skill 前两位与主要适配的引擎系列对齐，第三位用于本项目修订。当前 Stable 载荷为 3.5.1，Beta 为 2.9.2（保留 2.8 Beta 兼容路线）；安装器显示所选载荷的版本。完整安装包从 <a href="https://github.com/recurse00-stack/letsgal-authoring-kit/releases">GitHub Release 附件</a>取得。</p>
+<p>本包版本为 <strong>3.5.2 / 20261212-authoring352</strong>。Stable 对应 Studio <strong>3.5 正式系列，兼容 3.0 正式系列</strong>，Beta 对应 <strong>2.9 Beta 系列</strong>并兼容 <strong>2.8 Beta 系列</strong>。Skill 前两位与主要适配的引擎系列对齐，第三位用于本项目修订。当前 Stable 载荷为 3.5.2，Beta 为 2.9.3（保留 2.8 Beta 兼容路线）；安装器显示所选载荷的版本。已发布的安装包从 <a href="https://github.com/recurse00-stack/letsgal-authoring-kit/releases">GitHub Release 附件</a>取得。</p>
+<h2 id="wiki01--先试一件事">先试一件事</h2>
+<p>双击 <code>MANUAL.html</code>，在首页选“改一句话”。把示例换成你要改的台词，保留“只给建议”，点“预览全文”查看实际会复制的范围和正文，然后点“复制需求”。粘贴到自己的 AI 工具，读一遍再发送。没有连接 Studio 也可以先看改稿。</p>
+<p>想核对工程内容就选“只读核对”。要落地时才选“限定修改”，在“可改范围”写明工程、章节、对象和允许的变化。比如“练习工程的路口章，只改花园路线第一句中的‘门旁’”。连接前先看<a href="#wiki02">目标与权限</a>。之后检查 <a href="#wiki03--再做一次局部改字">改字效果</a>。</p>
+<p>切换任务或离开首页再回来时，保留本页的示例编辑，权限选项回到“只给建议”。“还原示例”后可以立即撤销。刷新或关页前复制要留的文字。页面不读取剪贴板，不会替你提交请求。</p>
 <h2 id="wiki01--安装一次">安装一次</h2>
 <ol>
 <li>
@@ -175,12 +795,12 @@ html{scroll-padding-top:calc(var(--topbar-height,73px) + 22px)}
 <tbody>
 <tr>
 <td>3.5.x 正式版</td>
-<td>Stable 3.5.1</td>
+<td>Stable 3.5.2</td>
 <td>3.5 功能与当前宿主参考</td>
 </tr>
 <tr>
 <td>3.0.x 正式版</td>
-<td>Stable 3.5.1 的兼容路线</td>
+<td>Stable 3.5.2 的兼容路线</td>
 <td>原 3.0 系列资料与验证范围</td>
 </tr>
 <tr>
@@ -206,7 +826,7 @@ html{scroll-padding-top:calc(var(--topbar-height,73px) + 22px)}
 </tbody>
 </table></div>
 <p>开工检查只在首次工程操作时静默进行，同一实例和任务复用；发现升级、热更、重连或接口差异时才重新核对。不会每轮对话联网查更新，纯讨论不触发。</p>
-<p>本包编号从 <strong>3.0.0</strong> 起按引擎系列组织：前两位表示主要适配系列，第三位用于 Skill 自身修复、小功能和同系列适配。当前 Stable 为 3.5.1，Beta 为 2.9.2，并保留 2.8 Beta 兼容路线。</p>
+<p>本包编号从 <strong>3.0.0</strong> 起按引擎系列组织：前两位表示主要适配系列，第三位用于 Skill 自身修复、小功能和同系列适配。当前 Stable 为 3.5.2，Beta 为 2.9.3，并保留 2.8 Beta 兼容路线。</p>
 <p>开工比较前两位与实际发行身份。同为 3.0 正式系列时，3.0.0、3.0.1 和不同界面热修复可直接使用对应资料；无需专门查询补丁号或哈希。运行版本为 3.0.0、更新设置选择 Beta 时，仍选 Stable；正式版与 <code>-beta</code> 的实际身份分别处理。</p>
 <p>主次版本超出维护／兼容范围，或实际发行身份不匹配时，AI 暂停目标执行并向当前使用者说明差异、请求本次范围许可。系列和身份未变即可复用，补丁变化不单独重新询问。来源冲突或连错工程先核对目标。</p>
 <p>切换 Skill 不会切换或更新引擎。同一个技能目录只安装一份同名入口；不同版本的作品可以使用各自项目范围，但要核对 AI 的发现优先级。</p>
@@ -771,6 +1391,18 @@ python &quot;channels/stable/skills/letsgal-authoring/scripts/check_project.py&q
 </tr>
 </tbody>
 </table></div>
+<h2 id="wiki07--中断后怎样接着做">中断后怎样接着做</h2>
+<p>例如 AI 在“给两条路线各加一句旁白”时断开了。重新打开同一个工程，先让它核对已经保存的内容。把上次目标、确认过的改动和后来手改的地方一起给它。</p>
+<blockquote>
+<p>先只读核对路口练习。上次要给石桥和花园各补一句，石桥可能已经写入。花园结尾是我后来手改的。请告诉我哪些已完成、还缺什么、哪里需要我决定，先别补写。</p>
+</blockquote>
+<p>假如石桥已有新句、花园只缺旁白，下一次就只指定花园的插入位置，要求保留手改的结尾。读回两路各一次，确认没有重复台词和奖励。若同一句被双方改过，先看两份差异再决定怎样合并。</p>
+<h2 id="wiki07--用录屏和声音定位问题">用录屏和声音定位问题</h2>
+<p>让画面先停在动作发生前，录到动作结束并稳定后。保留能区分前后的线索，例如角色位置、变量显示或曲名。提供分享范围内的片段，避开账号、通知和无关作品。需要判断杂音时先确认录屏本身有游戏声。</p>
+<blockquote>
+<p>读档前是黑白，读档后看起来有颜色。请只看这段录屏，告诉我从哪一刻开始变化、稳定后是否仍有颜色，分开说明能看到的内容与需要到工程里核实的状态。</p>
+</blockquote>
+<p>只有截图时可以查遮挡、位置和那一帧的颜色。要判断闪烁和淡出还需前后画面，要判断换曲或口型还需同步的声音。AI 工具如果读不了媒体，可提供关键帧、时间点和听见的现象。看见颜色变化还不能确定原因，可对照<a href="#wiki07--studio-350-的黑白读档复测">黑白读档复测</a>。</p>
 <h2 id="wiki07--反馈问题要准备什么">反馈问题要准备什么</h2>
 <p>提供 Skill 修订、Agent、Studio 完整版本与热修复标识、具体工具、最小输入、预期与实际结果，以及恢复状态。先核版本、权限和输入；符合目标接口支持范围仍出现差异时，整理可复现的步骤。</p>
 <p>分享材料请使用脱敏片段或独立样本，去除私人作品、账号、令牌和截图中的个人信息。Skill 问题可在<a href="https://github.com/recurse00-stack/letsgal-authoring-kit/issues">仓库 Issues</a>反馈；宿主现象按官方反馈渠道提交。</p></article><article class="article" id="wiki08" data-area="main" data-source="docs/wiki/08-maintenance.md"><a class="legacy-anchor" id="手动安装与命令行"></a><a class="legacy-anchor" id="更新卸载与恢复"></a><h1 id="wiki08--8-更新切换卸载与备份恢复">8. 更新、切换、卸载与备份恢复</h1>
@@ -853,6 +1485,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -Harness Codex
 <h2 id="wiki08--在-wiki-管理资料包">在 Wiki 管理资料包</h2>
 <p>通过<a href="#wiki10--管理一个包">包管理</a>启停已登记资料、选择版本及设置暂停时的手册展示。插件指南仍匹配工程实际版本；安装和更新保留当前选择及原文件。</p></article><article class="article" id="wiki09" data-area="skills" data-source="docs/wiki/09-plugin-wiki.md"><a class="legacy-anchor" id="让-ai-为插件写-skill"></a><h1 id="wiki09--插件-skill-wiki">插件 Skill Wiki</h1>
 <p>这里收纳插件配套的使用指南。主 Skill 负责 LetsGal 的通用制作方法；插件 Skill 补充某个插件的真实方法、参数和例子。安装结构中的 <code>plugins/</code> 对应主页“插件指南”分类；每个指南有自己的空间，个人资料从相应分类进入。</p>
+<h2 id="wiki09--先看操作再查参数">先看操作，再查参数</h2>
+<p>进入插件的阅读版本后，点“开始阅读”查看创作者指南。沿步骤做一个最小例子，再查参数表与常见问题。要看给 AI 的指令，展开指南下方或侧栏的“AI 参考”。只有 AI 参考的旧包会直接列出这些文档。</p>
+<p>打开旧书签仍能回到原文。阅读不会启用插件或改变 AI 选版。想知道 AI 实际会用哪一版，请在“包管理”核实启停与选择，再对照工程中的插件版本。</p>
 <h2 id="wiki09--先找到正确版本">先找到正确版本</h2>
 <p>准备插件的真实清单 ID、版本／修订、目标 Studio 版本，以及作者说明或源码。按清单 ID 区分插件，同一个插件的多个版本可以分别保留。</p>
 <blockquote>
@@ -878,9 +1513,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -Harness Codex
 <p>通过<a href="#wiki10--管理一个包">包管理</a>启停已登记资料、选择版本及设置暂停时的手册展示。插件指南仍匹配工程实际版本；安装和更新保留当前选择及原文件。</p></article><article class="article" id="wiki10" data-area="skills" data-source="docs/wiki/10-workbench-interface.md"><h1 id="wiki10--接入我的资料与包管理">接入我的资料与包管理</h1>
 <p>总工作台汇总主 Skill、插件指南、创作参考与个人资料。每份指南有自己的阅读空间；包管理集中控制 AI 使用和手册展示，安装文件仍保留在各自目录。</p>
 <h2 id="wiki10--进入一份指南">进入一份指南</h2>
-<p>在主页进入“主体／Skill Wiki／个性化”，再选择资料空间，或通过全局搜索打开具体段落。创作参考归入个性化。进入后，侧栏只显示当前指南与阅读版本的目录；顶部选择器用于切换空间，点击“主页”回到总览。面包屑按模块、指南、当前页面显示层级。宽屏正文右侧的目录随阅读位置高亮，滚动不会新增浏览记录。顶部上一步／下一步沿当前工作台的实际浏览记录切换页面，保留当前指南与阅读版本；它们不会撤销编辑或包管理保存。</p>
+<p>在主页进入“引擎创作／插件指南／个性化”，再选择资料空间，或通过全局搜索打开具体段落。创作参考归入个性化。进入后，侧栏只显示当前指南与阅读版本的目录；顶部选择器用于切换空间，点击“主页”回到总览。面包屑按模块、指南、当前页面显示层级。宽屏正文右侧的目录随阅读位置高亮，滚动不会新增浏览记录。顶部上一步／下一步沿当前工作台的实际浏览记录切换页面，保留当前指南与阅读版本；它们不会撤销编辑或包管理保存。</p>
 <p>多版本资料可以通过“阅读版本”切换。明确版本的链接直接打开该版本；普通入口沿已有固定选版，只有一个可读版本时直接进入。自动匹配模式下存在多个版本时，先选择要阅读的版本。这里的操作只改变阅读，不会修改 AI 选版。</p>
-<p>空间内默认搜索当前指南和阅读版本，也可切换为全部工作台。正文页打印本页，空间首页打印整份指南；主页保留全部可见正文的完整阅读入口。旧章节链接和浏览器前进、后退仍可使用。</p>
+<p>在指南里搜索默认查当前阅读版本，也可切换为全部创作指南。AI 编排文档单独列在“AI 参考”，搜索框右侧可选“全部 AI 参考”或“本指南 AI 参考”。阅读 AI 文档时，搜索自动限定到同版的 AI 参考。印刷时，正文页打印本页，指南首页打印创作者内容，AI 参考目录打印可见的 AI 文档。旧章节链接和浏览器前进、后退仍可使用。</p>
 <p>侧栏底部显示工作台版本与候选状态，完整修订放在“版本详情”中。</p>
 <h2 id="wiki10--打开本机管理">打开本机管理</h2>
 <p>主包安装完成后，在实际用户区的 <code>workbench</code> 文件夹双击 <code>Open-Workbench.cmd</code>。需要 Python 3.10+；浏览器打开本机管理页面后，从总工作台进入“包管理”。管理服务按需运行，可在页面点击“退出管理”，30分钟无请求也会结束。已有离线 HTML 始终可阅读。</p>
@@ -931,6 +1566,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 -Harness Codex
 python maintenance/build_workbench.py --user-area &quot;&lt;实际用户区&gt;&quot; --output &quot;&lt;新的工作台.html&gt;&quot; --data-output &quot;&lt;新的资料.json&gt;&quot;
 </code></pre>
 <p>可以在清单中提供可选 <code>navigation</code> 导览：首页简介、推荐入口和文档分组。未声明时按原文档顺序生成，未分组文档保留在“其他资料”。字段和例子见<a href="docs/PACKAGE-MANAGEMENT.md#为指南提供导览">包管理协议</a>。</p>
+<p>为文档选读者时，在清单的 <code>documents</code> 每一项按需添加 <code>audience</code>。创作者教程用 <code>creator</code>，AI 编排指令用 <code>ai</code>，两边共用的参数表用 <code>shared</code>。共用表留在创作指南，AI 参考也可以链接到同一张表。旧包保留原文和链接，工作台按明确的文件名、标题或成对的编排章节识别部分 AI 文档，无法判断的仍归入创作指南。分类只改变导航、搜索和打印。</p>
 <p>生成后核对包身份、版本、专属目录、正文搜索、跨文档链接和打印。手动生成不会覆盖旧文件或修改使用选择。更新同一用户区后，原清单的资料和已挂载的阅读版本会自动汇回本机手册。</p>
 <h3 id="wiki10--挂载一份资料-json">挂载一份资料 JSON</h3>
 <p>在本机 <code>Open-Workbench.cmd</code> 中点「挂载资料」，选择工作台导出的资料 JSON。资料存到该用户区的 <code>workbench/libraries/</code>，下次打开或更新主包后，可以继续从原空间、正文书签和搜索进入。再次挂载同一份文件会保留一份。正式登记的包始终采用本机的启停、选版和展示设置。阅读资料的挂载只影响手册。</p>
@@ -956,7 +1592,7 @@ python maintenance/build_workbench.py --user-area &quot;&lt;实际用户区&gt;&
 <p>安装和更新保留已有选择，切版不自动启用。新式包和旧包适配采用同一管理入口，文件保留在各自版本目录。具体操作见<a href="#wiki10--管理一个包">包管理</a>。</p></article></div><nav class="toc workbench-ui" id="toc" aria-label="本页内容"></nav></div></div>
  <noscript><p class="noscript">当前浏览器未运行页面脚本。以下正文仍可完整阅读、Ctrl+F 查找和打印；资料空间与本地搜索需要允许本页面的脚本。</p></noscript>
  <footer class="page-footer"><span>LetsGal · 创作资料工作台</span><span><a href="#home">工作台</a> · <a href="#help">使用帮助</a></span></footer>
-</main></div><input id="library-file" type="file" accept=".json,application/json" hidden><script id="wiki-data" type="application/json">{"schema": 1, "version": "3.5.1", "revision": "20261204-authoring351", "core_navigation": {"intro": "从安装和连接开始，按制作任务查找剧情、演出、UI 与扩展的实现方法。", "start": "wiki01", "groups": [{"title": "开始使用", "summary": "装好 Skill，确认版本并连接正确的工程。", "documents": ["wiki01", "wiki02"]}, {"title": "制作与修改", "summary": "从需求到可核对的剧情、演出和界面。", "documents": ["wiki03", "wiki04", "wiki05"]}, {"title": "偏好与维护", "summary": "个人约定、异常处理、更新和恢复。", "documents": ["wiki06", "wiki07", "wiki08"]}, {"title": "查阅", "documents": ["guide-home"]}]}, "pages": [{"id": "guide-home", "area": "main", "title": "LetsGal 创作 Wiki 工作台", "summary": "总目录与快速开始", "source": "MANUAL.md"}, {"id": "wiki01", "area": "main", "title": "入门、安装与确认 AI 实际读取", "summary": "安装一次，确认 AI 实际读取", "source": "docs/wiki/01-start.md"}, {"id": "wiki02", "area": "main", "title": "Stable／Beta、工程身份与 MCP", "summary": "完整版本、工程身份与 MCP 连接", "source": "docs/wiki/02-connection.md"}, {"id": "wiki03", "area": "main", "title": "一次完整的剧情修改与分支练习", "summary": "双选项练习、局部改字与条件分支", "source": "docs/wiki/03-story.md"}, {"id": "wiki04", "area": "main", "title": "舞台、演出、多语言与配音", "summary": "立绘、演出段、多语言与配音", "source": "docs/wiki/04-performance.md"}, {"id": "wiki05", "area": "main", "title": "UI、数据和扩展选型", "summary": "按用途选择 UI、数据与扩展", "source": "docs/wiki/05-ui-data.md"}, {"id": "wiki06", "area": "personal", "title": "我的个人包与作品约定", "summary": "跨作品偏好与当前作品规则", "source": "docs/wiki/06-personal.md"}, {"id": "wiki07", "area": "main", "title": "排错、精确恢复与自测问题历史", "summary": "核对异常、精确恢复与项目自测历史", "source": "docs/wiki/07-recovery.md"}, {"id": "wiki08", "area": "main", "title": "更新、切换、卸载与备份恢复", "summary": "切换、卸载、参数与备份恢复", "source": "docs/wiki/08-maintenance.md"}, {"id": "wiki09", "area": "skills", "title": "插件 Skill Wiki", "summary": "建立、读取与接入匹配版本的插件指南", "source": "docs/wiki/09-plugin-wiki.md"}, {"id": "wiki10", "area": "skills", "title": "接入我的资料与包管理", "summary": "将插件手册、创作参考和个人资料接入工作台", "source": "docs/wiki/10-workbench-interface.md"}, {"id": "wiki11", "area": "references", "title": "创作参考", "summary": "选择、暂停与按需读取可选方法包", "source": "docs/wiki/11-creation-references.md"}], "library": {"schema": 1, "kind": "letsgal-wiki-library", "items": []}, "local": false}</script><script>/**
+</main></div><input id="library-file" type="file" accept=".json,application/json" hidden><script id="wiki-data" type="application/json">{"schema": 1, "version": "3.5.2", "revision": "20261212-authoring352", "core_navigation": {"intro": "从安装和连接开始，按制作任务查找剧情、演出、UI 与扩展的实现方法。", "start": "wiki01", "groups": [{"title": "开始使用", "summary": "装好 Skill，确认版本并连接正确的工程。", "documents": ["wiki01", "wiki02"]}, {"title": "制作与修改", "summary": "从需求到可核对的剧情、演出和界面。", "documents": ["wiki03", "wiki04", "wiki05"]}, {"title": "偏好与维护", "summary": "个人约定、异常处理、更新和恢复。", "documents": ["wiki06", "wiki07", "wiki08"]}, {"title": "查阅", "documents": ["guide-home"]}]}, "pages": [{"id": "guide-home", "area": "main", "title": "LetsGal 创作 Wiki 工作台", "summary": "总目录与快速开始", "source": "MANUAL.md"}, {"id": "wiki01", "area": "main", "title": "入门、安装与确认 AI 实际读取", "summary": "安装一次，确认 AI 实际读取", "source": "docs/wiki/01-start.md"}, {"id": "wiki02", "area": "main", "title": "Stable／Beta、工程身份与 MCP", "summary": "完整版本、工程身份与 MCP 连接", "source": "docs/wiki/02-connection.md"}, {"id": "wiki03", "area": "main", "title": "一次完整的剧情修改与分支练习", "summary": "双选项练习、局部改字与条件分支", "source": "docs/wiki/03-story.md"}, {"id": "wiki04", "area": "main", "title": "舞台、演出、多语言与配音", "summary": "立绘、演出段、多语言与配音", "source": "docs/wiki/04-performance.md"}, {"id": "wiki05", "area": "main", "title": "UI、数据和扩展选型", "summary": "按用途选择 UI、数据与扩展", "source": "docs/wiki/05-ui-data.md"}, {"id": "wiki06", "area": "personal", "title": "我的个人包与作品约定", "summary": "跨作品偏好与当前作品规则", "source": "docs/wiki/06-personal.md"}, {"id": "wiki07", "area": "main", "title": "排错、精确恢复与自测问题历史", "summary": "核对异常、精确恢复与项目自测历史", "source": "docs/wiki/07-recovery.md"}, {"id": "wiki08", "area": "main", "title": "更新、切换、卸载与备份恢复", "summary": "切换、卸载、参数与备份恢复", "source": "docs/wiki/08-maintenance.md"}, {"id": "wiki09", "area": "skills", "title": "插件 Skill Wiki", "summary": "建立、读取与接入匹配版本的插件指南", "source": "docs/wiki/09-plugin-wiki.md"}, {"id": "wiki10", "area": "skills", "title": "接入我的资料与包管理", "summary": "将插件手册、创作参考和个人资料接入工作台", "source": "docs/wiki/10-workbench-interface.md"}, {"id": "wiki11", "area": "references", "title": "创作参考", "summary": "选择、暂停与按需读取可选方法包", "source": "docs/wiki/11-creation-references.md"}], "library": {"schema": 1, "kind": "letsgal-wiki-library", "items": []}, "local": false}</script><script>/**
  * marked v18.2.0 - a markdown parser
  * Copyright (c) 2018-2026, MarkedJS. (MIT License)
  * Copyright (c) 2011-2018, Christopher Jeffrey. (MIT License)
@@ -1047,8 +1683,8 @@ if(__exports != exports)module.exports = exports;return module.exports}));
 (() => {
   'use strict';
   const $=id=>document.getElementById(id), data=JSON.parse($('wiki-data').textContent);
-  const labels={main:'主 Skill',skills:'Skill Wiki',references:'创作参考',personal:'个人资料'};
-  const modules={main:{title:'主体',summary:'主 Skill 的安装、连接与工程制作指南。'},skills:{title:'Skill Wiki',summary:'插件指南与功能型附属资料。'},personal:{title:'个性化',summary:'先写下自己的要求，再选择适合自己的创作参考。'}};
+  const labels={main:'引擎创作',skills:'插件指南',references:'创作参考',personal:'个人资料'};
+  const modules={main:{title:'引擎创作',summary:'安装、连接与剧情制作'},skills:{title:'插件指南',summary:'按插件与阅读版本查用法'},personal:{title:'个性化',summary:'我的要求、记忆和创作参考'}};
   const moduleOf=section=>section==='references'?'personal':section;
   const personalKey='personal/letsgal-personal';
   const helpIds=new Set(['wiki09','wiki10','wiki11']);
@@ -1084,6 +1720,8 @@ if(__exports != exports)module.exports = exports;return module.exports}));
       for(const d of i.documents){if(!d||!/^[a-z0-9][a-z0-9-]{0,60}$/.test(d.id)||!safeString(d.title)||seen.has(d.id))throw Error('资料文档无效或重复。');
         const htmlOK=typeof d.html==='string'&&d.html.length<=1000000&&d.markdown===undefined;
         const mdOK=typeof d.markdown==='string'&&d.markdown.length<=1000000&&d.html===undefined;
+        if(d.audience!==undefined&&!['creator','shared','ai'].includes(d.audience))throw Error('资料的阅读对象无效。');
+        if(d.path!==undefined&&!safeString(d.path,1000))throw Error('资料文档路径无效。');
         if(!htmlOK&&!mdOK)throw Error('资料文档正文无效。');seen.add(d.id);}
       if(i.package_key?.startsWith('personal/')&&(i.package_key!==personalKey||i.section!=='personal'))throw Error('个人资料身份无效。');
       validateNavigation(i.navigation,i.documents);
@@ -1152,12 +1790,38 @@ if(__exports != exports)module.exports = exports;return module.exports}));
     }
     return readableContent(template.innerHTML,prefix,itemPrefix);
   }
+  function documentAudience(item,doc,body){
+    // Keep legacy IDs and content intact. Ambiguous human tutorials stay readable.
+    if(item.package_key===personalKey)return 'creator';
+    if(doc.audience)return doc.audience;
+    if(/(?:^|\/)(?:skill|ai-guide)\.md$/i.test(doc.path||''))return 'ai';
+    if(/(?:^|[·：:｜|/–—-]\s*)AI\s*(编排指南|执行指引|操作指令|调用指南|指令集|工作指令|Skill)\s*$/i.test(doc.title.trim()))return 'ai';
+    const headings=new Set([...body.querySelectorAll('h2,h3')].map(h=>h.textContent.trim()));
+    if(headings.has('按任务读取')&&headings.has('关键不变量'))return 'ai';
+    if(/^先读\s*references\/AI-GUIDE\.md/i.test(body.querySelector('p')?.textContent.trim()||''))return 'ai';
+    return 'creator';
+  }
+  const aiPages=edition=>edition?.pages.filter(p=>p.audience==='ai')||[];
+  const creatorPages=edition=>edition?.pages.filter(p=>p.audience!=='ai')||[];
+  function aiLinks(edition){
+    return aiPages(edition).map(p=>link(p.title,p.id,'ai-doc'));
+  }
+  function fillAIShelf(){
+    const catalog=$('ai-catalog');catalog.replaceChildren();
+    for(const space of spaces)for(const edition of space.versions){
+      if(!aiPages(edition).length)continue;
+      const shelf=text('section',undefined,'ai-disclosure');
+      const title=text('h2');title.append(link(space.title+' · '+edition.version,spaceHash(space.key,edition.uid)));
+      shelf.append(title,...aiLinks(edition));catalog.append(shelf);
+    }
+    if(!catalog.childElementCount)catalog.append(text('p','当前可见的指南中还没有独立的 AI 参考。'));
+  }
   function groupsFor(edition){
     const nav=edition.navigation||{}, used=new Set();
     const groups=(nav.groups||[]).map(g=>({...g,pages:g.documents.map(id=>{used.add(id);return edition.pages.find(p=>p.docId===id);})}));
     const remaining=edition.pages.filter(p=>!used.has(p.docId));
     if(remaining.length)groups.push({title:groups.length?'其他资料':'文档',summary:'',pages:remaining});
-    return groups;
+    return groups.map(g=>({...g,pages:g.pages.filter(p=>p.audience!=='ai')})).filter(g=>g.pages.length);
   }
   function registerLibrary(value){
     const incoming=validateLibrary(value),articles=[],descriptors=[];
@@ -1165,8 +1829,11 @@ if(__exports != exports)module.exports = exports;return module.exports}));
       const id=i.uid+'-'+d.id,a=text('article',undefined,'article');a.id=id;a.dataset.area=i.section;a.dataset.external='true';
       a.append(text('p',i.title+(i.package_key===personalKey?'':(' · '+i.version)),'eyebrow'));
       if(i.package_key!==personalKey&&i.revision){const details=text('details',undefined,'article-details');details.append(text('summary','资料版本详情'),text('code',i.revision));a.append(details);}
-      const body=d.markdown!==undefined?markdownBody(d.markdown,id,i.uid,d,i.documents):readableContent(d.html,id,i.uid);if(!body.querySelector('h1'))a.append(text('h1',d.title));a.append(body);
-      articles.push(a);descriptors.push({id,docId:d.id,area:i.section,title:d.title,summary:'',external:true,spaceKey:itemKey(i),editionUid:i.uid});
+      const body=d.markdown!==undefined?markdownBody(d.markdown,id,i.uid,d,i.documents):readableContent(d.html,id,i.uid);
+      const audience=documentAudience(i,d,body);a.dataset.audience=audience;
+      if(audience==='ai')a.firstChild.prepend('AI 参考 · ');
+      if(!body.querySelector('h1'))a.append(text('h1',d.title));a.append(body);
+      articles.push(a);descriptors.push({id,audience,docId:d.id,area:i.section,title:d.title,summary:'',external:true,spaceKey:itemKey(i),editionUid:i.uid});
     }
     const builtin=data.pages.map(p=>({...p,docId:p.id,spaceKey:helpIds.has(p.id)?null:'core',editionUid:helpIds.has(p.id)?null:'core',area:helpIds.has(p.id)?p.area:'main'}));
     const corePages=builtin.filter(p=>p.spaceKey==='core');
@@ -1198,10 +1865,17 @@ if(__exports != exports)module.exports = exports;return module.exports}));
   }
   const moduleIcons=Object.fromEntries(Object.entries({main:'<path d="M4 5h6a3 3 0 0 1 3 3v13a4 4 0 0 0-4-3H4zM13 8a3 3 0 0 1 3-3h5v13h-4a4 4 0 0 0-4 3"/>',skills:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',personal:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/>'}).map(([key,path])=>[key,'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">'+path+'</svg>']));
   function fillHome(category='all'){
-    const home=category==='all';show('module-grid',home);show('module-directory',!home);show('home-tools',home);
+    const home=category==='all';show('task-desk',home);show('guide-heading',home);show('module-grid',home);show('module-directory',!home);show('home-tools',home);
     $('home-view').querySelector('.home-credit').hidden=!home;
-    $('module-grid').replaceChildren(...Object.entries(modules).map(([key,m],n)=>{const a=link('', 'module/'+key,'module-card');a.dataset.module=key;const top=text('div',undefined,'module-card-top'),icon=text('span',undefined,'module-icon');icon.innerHTML=moduleIcons[key];top.append(icon,text('span','0'+(n+1),'module-number'));a.append(top,text('h2',m.title),text('p',m.summary),text('strong','进入模块 →'));return a;}));
-    $('workspace-count').textContent='三个模块 · '+spaces.length+' 份可读指南';
+    const cards=Object.entries(modules).map(([key,m])=>{
+      const a=link('','module/'+key,'module-card'),icon=text('span',undefined,'module-icon');
+      a.dataset.module=key;icon.innerHTML=moduleIcons[key];
+      const top=text('div',undefined,'module-card-top');top.append(icon);
+      a.append(top,text('h2',m.title),text('p',m.summary));
+      return a;
+    });
+    $('module-grid').replaceChildren(...cards);
+    $('workspace-count').textContent=spaces.length+' 份可读指南 · 本地离线检索';
     if(home)return;
     const m=modules[category];$('module-title').textContent=m.title;$('module-description').textContent=m.summary;$('module-eyebrow').textContent='WORKSPACE / '+category.toUpperCase();show('module-personal-edit',category==='personal');
     const chosen=spaces.filter(s=>moduleOf(s.section)===category);const grid=$('space-grid');grid.replaceChildren();
@@ -1221,7 +1895,11 @@ if(__exports != exports)module.exports = exports;return module.exports}));
       if(edition.status==='paused')$('space-meta').append(text('span','AI 已暂停 · 手册可阅读','badge paused'));
       if(space.key==='core')$('space-meta').append(text('span','Stable 与 Beta 双通道','badge'));
     }
-    const start=edition?.pages.find(p=>p.docId===edition.navigation?.start)||edition?.pages[0];
+    const readable=creatorPages(edition), references=aiPages(edition);
+    const start=readable.find(p=>p.docId===edition.navigation?.start)||readable.find(p=>p.audience==='creator')||readable[0];
+    show('ai-only',!!edition&&!start);show('guide-ai',!!references.length);
+    $('guide-ai').open=!start;$('guide-ai-count').textContent=String(references.length);
+    $('ai-links').replaceChildren(...aiLinks(edition));
     show('space-start',Boolean(start));if(start){$('space-start').href='#'+start.id;$('space-start').textContent='开始阅读：'+start.title+' →';}
     show('version-choice',!edition);$('version-choice').replaceChildren();
     if(!edition){$('version-choice').append(text('h3','选择阅读版本'),text('p','这里的选择只改变阅读内容，AI 使用版本仍由包管理决定。'));
@@ -1247,14 +1925,27 @@ if(__exports != exports)module.exports = exports;return module.exports}));
     const nav=$('rail-chapters');nav.replaceChildren();
     const add=(title,hash,current)=>{const a=link(title,hash);if(current)a.setAttribute('aria-current','page');nav.append(a);};
     if(space){add('← '+modules[moduleOf(space.section)].title,'module/'+moduleOf(space.section),false);add('指南首页',spaceHash(space.key,edition?.uid),!article);
-      if(edition)for(const group of groupsFor(edition)){nav.append(text('p',group.title,'rail-group'));for(const p of group.pages)add(p.title,p.id,p.id===article?.id);}
+      if(edition){
+        for(const group of groupsFor(edition)){
+          nav.append(text('p',group.title,'rail-group'));
+          for(const p of group.pages)add(p.title,p.id,p.id===article?.id);
+        }
+        if(aiPages(edition).length){
+          const details=text('details',undefined,'rail-ai');
+          details.open=article?.dataset.audience==='ai'||!creatorPages(edition).length;
+          const links=aiLinks(edition);
+          for(const a of links)if(article&&a.hash==='#'+article.id)a.setAttribute('aria-current','page');
+          details.append(text('summary','AI 参考'),...links);nav.append(details);
+        }
+      }
       else for(const v of space.versions)add('版本 '+v.version,spaceHash(space.key,v.uid),false);
     }else if(mode==='editor'){
       $('rail-context').textContent='我的个人包';add('← 个性化','module/personal',false);
       for(const [key,title] of Object.entries({requirements:'我的要求',memory:'长期记忆',guide:'我的指南'}))add(title,'personal-edit/'+key,context.editorKey===key);
     }else{
       for(const [key,m] of Object.entries(modules))add(m.title,'module/'+key,context.category===key);
-      if(['home','packages','help','all'].includes(mode)){add('包管理','packages',mode==='packages');add('使用与接入','help',mode==='help');add('完整阅读与打印','all',mode==='all');}
+      if(['home','packages','help','all','ai-guides'].includes(mode)){add('包管理','packages',mode==='packages');add('使用与接入','help',mode==='help');add('阅读与打印','all',mode==='all');}
+      if(pages.some(p=>p.audience==='ai'))add('AI 参考','ai-guides',mode==='ai-guides');
       if(mode==='help'||article)for(const p of pages.filter(p=>helpIds.has(p.id)))add(p.title,p.id,p.id===article?.id);
     }
     $('rail-home').toggleAttribute('aria-current',mode==='home');
@@ -1270,6 +1961,46 @@ if(__exports != exports)module.exports = exports;return module.exports}));
   window.addEventListener('scroll',()=>{if(!tocPending){tocPending=true;requestAnimationFrame(updateToc);}},{passive:true});
   new ResizeObserver(entries=>{document.documentElement.style.setProperty('--topbar-height',Math.ceil(entries[0].target.getBoundingClientRect().height)+'px');updateToc();}).observe(document.querySelector('.topbar'));
   $('edition-state').textContent=(data.revision||'').includes('preview')?'· 本地候选':'· 发行版';
+  function setReadingScope(article,mode,edition,category){
+    for(const p of pages){
+      const a=$(p.id),ai=p.audience==='ai';
+      a.hidden=mode==='all'?ai:a!==article;
+      const include=article?a===article:mode==='ai-guides'?ai:!ai&&(edition?p.editionUid===edition.uid:mode==='help'?helpIds.has(p.id):mode==='module'?moduleOf(p.area)===category:['home','all','packages'].includes(mode));
+      a.classList.toggle('print-included',include);
+    }
+    $('print-manual').disabled=!document.querySelector('.print-included');
+    $('print-manual').textContent=article?'打印本页':mode==='ai-guides'?'打印 AI 参考':mode==='space'?'打印本指南':mode==='module'?'打印本模块':'打印创作指南';
+  }
+  function setReadingLinks(page,edition,isAI){
+    const onward=$('reader-nav');onward.replaceChildren();
+    if(page&&edition){
+      const order=isAI?aiPages(edition):groupsFor(edition).flatMap(group=>group.pages);
+      const at=order.findIndex(p=>p.id===page.id);
+      if(isAI)onward.append(link('AI 参考目录','ai-guides'));
+      if(at>0)onward.append(link('上一篇 · '+order[at-1].title,order[at-1].id));
+      if(at>=0&&at<order.length-1)onward.append(link('下一篇 · '+order[at+1].title,order[at+1].id));
+    }
+    onward.hidden=!onward.childElementCount;
+  }
+  function setSearchScope(space,edition,mode,category,isAI){
+    const searchScope=$('search-scope'),hasAI=pages.some(p=>p.audience==='ai'),hasLocalAI=!!aiPages(edition).length;
+    for(const [key,enabled] of [['ai',hasAI],['current-ai',hasLocalAI]]){
+      const opt=searchScope.querySelector('[value="'+key+'"]');opt.disabled=!enabled;opt.hidden=!enabled;
+    }
+    const current=searchScope.querySelector('[value="current"]');
+    current.disabled=!creatorPages(edition).length;current.textContent=edition?'当前指南'+(space.key===personalKey?'':' · '+edition.version):'当前指南';
+    const wanted=mode==='ai-guides'&&hasAI?'ai':isAI||edition&&current.disabled?'current-ai':edition?'current':mode==='module'?category:'all';
+    const scopeKey=[edition?.uid,category,wanted].join('|');
+    if(scopeKey!==lastScope||searchScope.selectedOptions[0]?.disabled){searchScope.value=wanted;lastScope=scopeKey;}
+    search();
+  }
+  function setBreadcrumb(space,edition,mode,category,editorKey,page){
+    const crumb=$('breadcrumb');crumb.replaceChildren();
+    if(space){crumb.append(link(modules[category].title,'module/'+category),document.createTextNode(' / '),link(space.title,spaceHash(space.key,edition?.uid)));if(page)crumb.append(document.createTextNode(' / '+page.title));}
+    else if(mode==='editor')crumb.append(link('个性化','module/personal'),document.createTextNode(' / '),link('我的个人包',spaceHash(personalKey)),document.createTextNode(' / '+({requirements:'我的要求',memory:'长期记忆',guide:'我的指南'}[editorKey])));
+    else crumb.textContent=mode==='module'?modules[category].title:mode==='editor'?'个性化 / 编辑我的个人包':page?.title||({home:'主页','ai-guides':'AI 参考',packages:'包管理',help:'使用与接入',all:'创作指南合辑',missing:'资料暂不可读'}[mode]);
+    $('reader-back').href='#'+(space?spaceHash(space.key,edition?.uid):'help');$('reader-back').textContent='← 返回'+(space?space.title:'使用与接入');
+  }
   function route(scroll=true){
     report('');
     let raw=location.hash.slice(1)||'home',hash;try{hash=decodeURIComponent(raw);}catch{hash='invalid';}
@@ -1281,35 +2012,29 @@ if(__exports != exports)module.exports = exports;return module.exports}));
     }else if(raw.startsWith('personal-edit/')){editorKey=raw.split('/')[1];if(['requirements','memory','guide'].includes(editorKey)){mode='editor';category='personal';}else missing=true;}
     else if(raw.startsWith('module/')&&modules[raw.split('/')[1]]){mode='module';category=raw.split('/')[1];}
     else if(['main','category/main','skills','references','personal'].includes(hash)){mode='module';category=hash==='category/main'?'main':moduleOf(hash);}
-    else if(['packages','help','all','home'].includes(hash))mode=hash;
+    else if(['packages','help','all','home','ai-guides'].includes(hash))mode=hash;
     else missing=true;
     if(missing){mode='missing';space=null;edition=null;article=null;}
     if(space)category=moduleOf(space.section);
     context={space,edition,article,mode,category,editorKey};
+    show('ai-shelf',mode==='ai-guides');if(mode==='ai-guides')fillAIShelf();
     show('home-view',mode==='home'||mode==='module');show('hero',mode==='home');show('personal-editor',mode==='editor');show('edit-personal',space?.key===personalKey);show('space-view',mode==='space');show('help-view',mode==='help');show('packages',mode==='packages');show('unavailable-view',mode==='missing');show('reader-view',mode==='reader'||mode==='all');
-    for(const a of document.querySelectorAll('#articles .article')){a.hidden=mode!=='all'&&a!==article;const include=article?a===article:edition?edition.pages.some(p=>p.id===a.id):mode==='help'?helpIds.has(a.id):mode==='module'?moduleOf(pages.find(p=>p.id===a.id)?.area)===category:['home','all','packages'].includes(mode);a.classList.toggle('print-included',include);}
-    $('print-manual').disabled=mode==='editor'||mode==='missing'||mode==='space'&&!edition;
-    $('print-manual').textContent=article?'打印本页':mode==='space'?'打印本指南':'打印全部';
+    const isAI=page?.audience==='ai';
+    setReadingScope(article,mode,edition,category);
+    setReadingLinks(page,edition,isAI);
     $('articles').classList.toggle('reading-all',mode==='all');
     if(mode==='home'||mode==='module')fillHome(category);if(mode==='space')fillSpace(space,edition);
     fillRail(space,edition,article,mode);
-    const crumb=$('breadcrumb');crumb.replaceChildren();
-    if(space){crumb.append(link(modules[category].title,'module/'+category),document.createTextNode(' / '),link(space.title,spaceHash(space.key,edition?.uid)));if(page)crumb.append(document.createTextNode(' / '+page.title));}
-    else if(mode==='editor')crumb.append(link('个性化','module/personal'),document.createTextNode(' / '),link('我的个人包',spaceHash(personalKey)),document.createTextNode(' / '+({requirements:'我的要求',memory:'长期记忆',guide:'我的指南'}[editorKey])));
-    else crumb.textContent=mode==='module'?modules[category].title:mode==='editor'?'个性化 / 编辑我的个人包':page?.title||({home:'主页',packages:'包管理',help:'使用与接入',all:'完整阅读',missing:'资料暂不可读'}[mode]);
-    $('reader-back').href='#'+(space?spaceHash(space.key,edition?.uid):'help');$('reader-back').textContent='← 返回'+(space?space.title:'使用与接入');
+    setBreadcrumb(space,edition,mode,category,editorKey,page);
     $('toc').replaceChildren();tocHeadings=article?[...article.querySelectorAll('h2[id],h3[id]')]:[];if(tocHeadings.length){$('toc').append(text('b','本页内容'));for(const h of tocHeadings){const a=link(h.textContent,h.id);a.dataset.depth=h.tagName==='H3'?'3':'2';$('toc').append(a);}}requestAnimationFrame(updateToc);
     if(mode==='editor')window.dispatchEvent(new CustomEvent('letsgal-editor-route',{detail:{document:editorKey}}));
-    const scopeKey=edition?.uid||category;const current=$('search-scope').querySelector('[value="current"]');current.disabled=!edition;current.textContent=edition?'当前指南'+(space.key===personalKey?'':' · '+edition.version):'当前指南';
-    if(scopeKey!==lastScope){$('search-scope').value=edition?'current':mode==='module'?category:'all';lastScope=scopeKey;}
-    $('search').placeholder=edition?'搜索'+space.title+'…':'搜索全部指南、方法与资料…';$('search').setAttribute('aria-label',edition?'搜索当前指南':'搜索工作台');
-    if($('search').value.trim())search();
+    setSearchScope(space,edition,mode,category,isAI);
     $('rail').classList.remove('open');$('menu-toggle').setAttribute('aria-expanded','false');
     if(scroll){if(article)requestAnimationFrame(()=>{const target=$(hash)||article;target.scrollIntoView({block:'start'});target.setAttribute('tabindex','-1');target.focus({preventScroll:true});});else window.scrollTo(0,0);}
   }
   function rebuildIndex(){
     index=[];
-    for(const page of pages){const article=$(page.id);if(!article)continue;let chunk={id:page.id,title:page.title,text:'',page:page.title,area:page.area,spaceKey:page.spaceKey,editionUid:page.editionUid};
+    for(const page of pages){const article=$(page.id);if(!article)continue;let chunk={ai:page.audience==='ai',id:page.id,title:page.title,text:'',page:page.title,area:page.area,spaceKey:page.spaceKey,editionUid:page.editionUid};
       for(const child of article.children){if(/^H[23]$/.test(child.tagName)){if(chunk.text.trim())index.push(chunk);chunk={...chunk,id:child.id||page.id,title:child.textContent,text:''};}const copy=child.cloneNode(true);copy.querySelectorAll('button').forEach(n=>n.remove());chunk.text+=' '+copy.textContent;}
       if(chunk.text.trim())index.push(chunk);
     }
@@ -1329,7 +2054,11 @@ if(__exports != exports)module.exports = exports;return module.exports}));
     ['黑白', '灰度', 'grayscale'],
     ['彩色', '原色'],
     ['插图', '插画'],
-    ['退场', '移除', '消失']
+    ['退场', '移除', '消失'],
+    ['续作', '中断', '接着做', '上次'],
+    ['台词', '改字', '改词', '对白'],
+    ['录屏', '录像', '视频'],
+    ['读回', '回读', '核对']
   ];
   const searchVocabulary = new Map();
   for (const group of searchConcepts) {
@@ -1366,14 +2095,18 @@ if(__exports != exports)module.exports = exports;return module.exports}));
 
   function search(){
     const query=$('search').value.trim().slice(0,120),scope=$('search-scope').value;show('clear-search',!!query);show('search-results',!!query);
+    const ai=scope==='ai'||scope==='current-ai',local=scope==='current'||scope==='current-ai';
+    const name=local?context.space?.title||'当前指南':$('search-scope').selectedOptions[0]?.textContent||'创作指南';
+    $('search').placeholder=ai?'搜索 AI 参考…':scope==='all'?'搜索创作指南，试试“换背景音乐”…':'搜索'+name+'…';
+    $('search').setAttribute('aria-label','搜索'+name);
     if(!query){$('result-list').replaceChildren();return;}
-    const rows=index.filter(i=>scope==='all'||scope==='current'&&i.editionUid===context.edition?.uid||moduleOf(i.area)===scope);
+    const rows=index.filter(i=>i.ai===ai&&(local?i.editionUid===context.edition?.uid:scope==='all'||scope==='ai'||moduleOf(i.area)===scope));
     const words=[...new Set(query.toLocaleLowerCase().split(/\s+/).filter(Boolean))];
     let found=findSections(rows,words.map(t=>[t]));
     if(!found.length)found=findSections(rows,questionGroups(query));
     $('search-count').textContent=found.length?found.length+' 个相关段落'+(found.length>60?' · 显示前 60 个':''):'没有找到匹配内容';
     const results=found.slice(0,60).map(i=>{const terms=i.terms;const a=link('',i.id,'search-item'),s=spaces.find(s=>s.key===i.spaceKey),v=s?.versions.find(v=>v.uid===i.editionUid);a.append(text('small',(s?s.title+' / '+v.version:'工作台帮助')+' / '+i.page));const title=text('strong');marked(title,i.title,terms);a.append(title);const at=Math.min(...terms.map(t=>i.text.toLocaleLowerCase().indexOf(t)).filter(n=>n>=0),i.text.length),start=Math.max(0,at-36),p=text('p');marked(p,(start?'…':'')+i.text.slice(start,start+150)+(i.text.length>start+150?'…':''),terms);a.append(p);a.addEventListener('click',()=>{$('search').value='';search();if(location.hash==='#'+i.id)route();});return a;});
-    if(!results.length)results.push(text('p','试试其他关键词，或将范围切换为全部工作台。'));
+    if(!results.length)results.push(text('p',ai?'试试其他关键词，或切换到创作指南。':'可换个说法，或在搜索框右侧切换资料范围。'));
     $('result-list').replaceChildren(...results);
   }
   function attachCopyButtons() {
@@ -1451,6 +2184,138 @@ if(__exports != exports)module.exports = exports;return module.exports}));
   $('nav-forward').addEventListener('click',()=>{if(position<trail.entries.length-1)history.forward();});
   window.addEventListener('hashchange',navigate);historyButtons();
   try{registerLibrary(data.library);if(location.hash)requestAnimationFrame(()=>route());}catch(error){registerLibrary({schema:2,kind:'letsgal-wiki-library',items:[]});report('本地资料未加载：'+error.message);}
+})();
+
+/* Local examples only. No network, host action, clipboard read or draft storage. */
+(() => {
+  'use strict';
+  const tasks = [
+    {
+      label:'改一句话', title:'换个说法，保留原来的演出',
+      steps:['找到花园路线，记下原句、文字样式和配音。','只把“门旁”改成“门边”，再试听这一句。','回看石桥路线，确认两条路仍在同一句汇合。'],
+      link:'wiki03--再做一次局部改字', guide:'练习带配音的改字',
+      goal:'把“花园门旁放着一把尚未收起的伞。”中的“门旁”换成“门边”。保留样式、原声和其他语言，指出录音是否需要重录。'
+    },
+    {
+      label:'设计分支', title:'让两个选择回到同一条主线',
+      steps:['在练习章设置“查看石桥”和“查看花园”。','石桥只看到划痕，花园只看到伞。','从头分别走完两路，确认共同尾句只出现一次。'],
+      link:'wiki03--从一句话到两个选择', guide:'查看完整的路口练习',
+      goal:'设计一段路口戏。石桥路线只看到桥栏的划痕，花园路线只看到门旁的伞。两路汇合后继续主线，保留原有入口。'
+    },
+    {
+      label:'编排演出', title:'让一张插图随镜头移动',
+      steps:['在 Studio 3.5 的演出段里加入一张插图。','设置起点、终点和淡出，决定是否跟随镜头。','从前一句预览，检查人物遮挡、移动和退场。'],
+      link:'wiki04--studio-35-的演出和游戏设置', guide:'查看插图与镜头设置',
+      goal:'让插图从左移到右，在角色说完话后淡出。保留原镜头和人物动作，检查移动途中有没有挡住脸、退场后有没有残影。'
+    },
+    {
+      label:'调整声音', title:'把两首背景音乐自然接起来',
+      steps:['在 Studio 3.5 的同一条背景音乐轨道上安排换曲。','开启交替过渡，先试 1.6 秒，再按节奏微调。','从换曲前试听，确认新旧两首有交叠、对白清楚。'],
+      link:'wiki04--怎样换曲让两首背景音乐自然衔接', guide:'查看换曲操作',
+      goal:'两首背景音乐换曲时想让前一首渐弱、后一首渐强。保留对白和其他音轨。根据能听到的材料标出突变或空白的位置。'
+    },
+    {
+      label:'核对存档', title:'分清读档后恢复了什么',
+      steps:['记录存档前的对白、变量和画面，再推进到不同状态。','从游戏读档页返回，比较刚载入时和画面稳定后的效果。','继续下一句，核对分支、色调和声音是否一起恢复。'],
+      link:'wiki04--怎样开启玩家自动存档', guide:'查看玩家自动存档', extra:['wiki07--studio-350-的黑白读档复测','读档后黑白变彩色'],
+      goal:'读档后画面变回彩色。请分别核对剧情位置、变量、镜头状态和可见画面，说明录屏中可复查的时刻和还缺的证据。'
+    },
+    {
+      label:'接着上次做', title:'先看上次做到哪里',
+      steps:['找出原目标、允许改动的对象和上次确认的结果。','对照现状，分清已完成、未完成和后来改过的内容。','只补缺项，已落地的追加、奖励和导出不要重复。'],
+      link:'wiki07--中断后怎样接着做', guide:'查看续作示例',
+      goal:'请对照上次的目标、原稿和现在的内容，分清已经完成、结果不明、后来有人改过的部分。保留后续编辑，优先处理还没完成的部分。'
+    }
+  ];
+  const $ = id => document.getElementById(id);
+  const mode=$('request-mode'), target=$('request-target'), goal=$('request-text');
+  const copy=$('request-copy'), fallback=$('request-fallback'), status=$('request-status');
+  const preview=$('request-preview'), output=$('request-output');
+  let active = 0, generation = 0, restore=null;
+  const drafts = tasks.map(task=>({goal:task.goal,target:''}));
+  const buttons=tasks.map((task,i)=>{
+    const tab=document.createElement('button');
+    tab.type='button';tab.id='task-tab-'+i;tab.setAttribute('role','tab');
+    tab.setAttribute('aria-controls','task-detail');tab.textContent=task.label;
+    tab.addEventListener('click',()=>{if(active!==i)select(i);});
+    tab.addEventListener('keydown',ev=>{
+      const next={ArrowRight:(i+1)%tasks.length,ArrowLeft:(i+tasks.length-1)%tasks.length,Home:0,End:tasks.length-1}[ev.key];
+      if(typeof next==='number'){ev.preventDefault();buttons[next].focus();select(next);}
+    });
+    return tab;
+  });
+  $('task-tabs').replaceChildren(...buttons);
+  function update(){
+    restore=null;$('request-reset').textContent='还原示例';
+    generation++;fallback.hidden=true;fallback.value='';
+    const edit=mode.value==='edit';
+    $('request-target-row').hidden=!edit;target.disabled=!edit;
+    copy.disabled=!goal.value.trim()||(edit&&!target.value.trim());
+    status.textContent=!goal.value.trim()?'请填写需求':copy.disabled?'先填可改范围':'仅复制，不会发送';
+    drafts[active]={goal:goal.value,target:target.value};
+    preview.disabled=copy.disabled;
+    showPreview(!preview.disabled&&!output.hidden);
+  }
+  function showPreview(open){
+    preview.setAttribute('aria-expanded',String(open));
+    output.hidden=!open;
+    preview.textContent=open?'收起全文':'预览全文';
+    output.textContent=open?request():'';
+  }
+  function select(i){
+    showPreview(false);
+    active=i;
+    const task=tasks[i];
+    buttons.forEach((b,j)=>{b.tabIndex=i===j?0:-1;b.setAttribute('aria-selected',String(i===j));});
+    $('task-detail').setAttribute('aria-labelledby',buttons[i].id);
+    $('task-title').textContent=task.title;
+    $('task-steps').replaceChildren(...task.steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
+    const link=$('task-guide');link.href='#'+task.link;link.textContent=task.guide+' →';
+    $('task-extra')?.remove();
+    if(task.extra){const extra=document.createElement('a');extra.id='task-extra';extra.href='#'+task.extra[0];extra.textContent=task.extra[1]+' →';link.after(extra);}
+    mode.value='draft';goal.value=drafts[i].goal;target.value=drafts[i].target;
+    update();
+  }
+  function request(){
+    const permission = {
+      draft:'只根据我提供的材料给建议或草稿，不连接或修改工程。',
+      inspect:'只读核对目标工程或我提供的材料。不要写入、切换工程或运行构建。',
+      edit:'仅允许修改以下范围。先核对目标工程和恢复点，保留无关内容及后来编辑。\n'+target.value.trim()
+    }[mode.value];
+    const finish = mode.value==='edit'?'改后从目标读回，说明实际验证结果和未验证项。此请求不包含删除独有内容、不可逆覆盖、外部服务或发布。':'请说明判断依据和仍需核实的部分。';
+    const heading={draft:'我想达到的效果',inspect:'请核对以下目标与现状',edit:'请在指定范围内实现'}[mode.value];
+    return ['请使用 $letsgal-authoring。'+permission,heading+'\n'+goal.value.trim(),finish].join('\n\n');
+  }
+  mode.addEventListener('change',update);
+  for(const field of [target,goal])field.addEventListener('input',update);
+  $('request-reset').addEventListener('click',()=>{
+    const prior={...drafts[active]};
+    if(restore){drafts[active]=restore;select(active);return;}
+    drafts[active]={goal:tasks[active].goal,target:''};select(active);
+    restore=prior;$('request-reset').textContent='撤销还原';
+  });
+  copy.addEventListener('click',async()=>{
+    if(copy.disabled)return;
+    const message=request(),ticket=++generation;
+    try{
+      await navigator.clipboard.writeText(message);
+      if(generation===ticket)status.textContent='已复制，未发送';
+    }catch{
+      if(generation!==ticket)return;
+      fallback.value=message;fallback.hidden=false;fallback.focus();fallback.select();
+      status.textContent='已选中，请手动复制';
+    }
+  });
+  preview.addEventListener('click',()=>showPreview(output.hidden));
+  // Keep unsent drafts per task, but never carry write scope through navigation.
+  function revokeMode(){
+    if(mode.value!=='draft'||!output.hidden||!fallback.hidden){
+      mode.value='draft';showPreview(false);update();
+    }
+  }
+  window.addEventListener('hashchange',revokeMode);
+  window.addEventListener('pageshow',e=>{if(e.persisted)revokeMode();});
+  select(0);
 })();
 
 (() => {

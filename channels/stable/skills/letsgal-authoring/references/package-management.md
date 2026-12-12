@@ -12,13 +12,16 @@
 
 `selection_mode=fixed` 使用 `selected_version`；插件指南默认 `auto`，按实际插件 ID 和版本查已登记版本。固定版本与工程版本冲突时报告差异，使用匹配的官方资料或主 Skill 能力继续可完成工作。不同作品可使用不同版本，不能按目录排序取最新。适配包入口由版本记录中的用户区相对 `root` 和 `entry` 定位。
 
-需要确定性读取时，调用用户区的工具：
+需要确定性定位时，在实际 `~/.letsgal-authoring` 根使用随包工具。多项可合并一次查询，只传相关键。
 
 ```text
-python workbench/workbench_packages.py resolve --user-area . --key personal/letsgal-personal
+python -B workbench/workbench_packages.py resolve-many --user-area . --target personal/letsgal-personal --target plugin-guide/example.weather@1.0.0
+python -B workbench/workbench_packages.py resolve --user-area . --key personal/letsgal-personal
 python workbench/workbench_packages.py resolve --user-area . --key addon/example-reference
 python workbench/workbench_packages.py resolve --user-area . --key plugin-guide/example.weather --actual-version 1.0.0
 ```
+
+`resolve-many` 按输入顺序返回各项。逐项判断，`complete` 只表示查询结束。`partial`（退出 1）时可继续使用有效项，错误项核实前不加载。旧工具缺少此命令时用单项查询或直接核目标状态。缺少匹配版本与未登记分开处理。
 
 个人包 `legacy` 表示旧安装继续使用返回的偏好入口。`ready` 返回所选入口；`paused` 跳过；`unregistered` 沿已有索引定向核查；版本缺失或不符按返回原因处理。工具只读取登记，不载入 Skill 正文，也不操作 Studio。
 

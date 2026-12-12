@@ -266,13 +266,35 @@ def register(area, declaration, apply=False, replace=False):
 from contextlib import nullcontext as readonly
 
 
+def target_record(area, key):
+    """Look up just the requested authority. A broken unrelated guide cannot mask this one."""
+    kind, package_id = split_key(key)
+    adapted = adapter_path(area, key)
+    native = w.relative(area, 'addons/' + package_id + '/state.json') if kind == 'addon' else None
+    if native and native.exists():
+        if adapted.exists():
+            raise ValueError('Duplicate package registration: ' + key)
+        path, value = w.load_state(area, package_id)
+        check_settings(value, 'addon')
+        return path, value, False
+    if adapted.exists():
+        value = w.read_json(adapted)
+        if validate_adapter(area, value) != key:
+            raise ValueError('Conflicting package registration: ' + key)
+        return adapted, value, True
+    return None
+
+
 def resolve(area, key, actual_version=None):
     """Metadata-only lookup for AI. Wiki display settings never enable a Skill."""
     if key==personal.KEY:return personal.resolve(area)
-    row=records(area).get(key)
+    row=target_record(area, key)
     if row is None:
         return {'status':'unregistered','key':key}
-    _,state,adapted=row
+    path,state,adapted=row
+    raw=w.read_bytes(path)
+    if json.loads(raw.decode('utf-8-sig'), object_pairs_hook=w.unique) != state:
+        raise Conflict('Package settings changed; refresh before reading')
     if not state['enabled']:
         return {'status':'paused','key':key}
     kind,package_id=split_key(key)
@@ -284,17 +306,39 @@ def resolve(area, key, actual_version=None):
     record=state['versions'][version]
     root=record['root'] if adapted else 'addons/'+package_id+'/'+version
     return {'status':'ready','key':key,'version':version,'revision':record['revision'],
-        'entry':root+'/'+record['entry'],'state_fingerprint':w.sha(w.read_bytes(row[0]))}
+        'entry':root+'/'+record['entry'],'state_fingerprint':w.sha(raw)}
+
+
+def resolve_many(area, targets):
+    """Resolve requested keys in order without opening, activating or selecting payloads."""
+    if not targets:
+        raise ValueError('Provide --target kind/id[@version]')
+    results = []
+    for target in targets:
+        key, sep, version = target.partition('@')
+        try:
+            if sep:
+                if not key.startswith('plugin-guide/'):
+                    raise ValueError('Only plugin guides use an actual version')
+                w.token(version, True)
+            result = resolve(area, key, version or None)
+        except (ValueError, OSError, KeyError, TypeError, RecursionError):
+            # Do not expose absolute paths or metadata from a broken registration.
+            result = {'status':'error', 'key':key, 'reason':'check-target-or-registration'}
+        results.append(result)
+    return {'status':'partial' if any(i['status']=='error' for i in results) else 'complete',
+            'results':results}
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=['list','register','resolve'])
+    parser.add_argument('command',choices=['list','register','resolve','resolve-many'])
     parser.add_argument('--user-area',type=Path,required=True)
     parser.add_argument('--manifest',type=Path)
     parser.add_argument('--apply',action='store_true')
     parser.add_argument('--replace',action='store_true',help='Back up and replace a reviewed registration revision; payloads are never written')
     parser.add_argument('--key');parser.add_argument('--actual-version')
+    parser.add_argument('--target',action='append',help='Repeat kind/id or plugin-guide/id@actual-version for resolve-many')
     args=parser.parse_args()
     try:
         area=w.ordinary(args.user_area)
@@ -302,8 +346,10 @@ def main():
         elif args.command=='register':
             if not args.manifest:raise ValueError('--manifest is required')
             result=register(area,w.read_json(args.manifest),args.apply,args.replace)
+        elif args.command=='resolve-many':
+            result=resolve_many(area,args.target)
         else:result=resolve(area,args.key,args.actual_version)
-        print(json.dumps(result,ensure_ascii=False));return 0
+        print(json.dumps(result,ensure_ascii=False));return int(result.get('status')=='partial')
     except (ValueError,OSError,KeyError,TypeError) as error:
         print(json.dumps({'status':'error','message':str(error)},ensure_ascii=False));return 1
 

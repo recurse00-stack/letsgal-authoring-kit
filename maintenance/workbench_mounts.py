@@ -72,12 +72,13 @@ def read_item(path, kind, expected_id=None, expected_version=None, document_base
         paths[file]=doc['id']
     for doc in docs:
         file=document_path(base,doc['path'])
+        audience=w.audience_fields(doc)
         source=file.read_text('utf-8-sig')
         if file.name=='SKILL.md' and source.startswith('---\n'):
             parts=source.split('\n---\n',1)
             if len(parts)==2 and re.search(r'^name:\s',parts[0],re.M): source=parts[1].lstrip('\n')
         if not render_html:
-            item['documents'].append({'id':doc['id'],'title':doc['title'],'path':doc['path'],'markdown':source})
+            item['documents'].append({'id':doc['id'],'title':doc['title'],'path':doc['path'],'markdown':source,**audience})
             continue
         import markdown
         from build_manual import slugify
@@ -90,7 +91,9 @@ def read_item(path, kind, expected_id=None, expected_version=None, document_base
                 return 'href="#'+uid+'-'+paths[target]+('--'+html.escape(unquote(u.fragment),quote=True) if u.fragment else '')+'"'
             return ''  # A standalone library includes only its declared documents.
         body=re.sub(r'href="([^"]*)"',rewrite,body)
-        item['documents'].append({'id':doc['id'],'title':doc['title'],'html':body})
+        if not audience and file.name.lower() in ('skill.md','ai-guide.md'):
+            audience={'audience':'ai'}
+        item['documents'].append({'id':doc['id'],'title':doc['title'],'html':body,**audience})
     if 'navigation' in value:
         from workbench_runtime import validate_navigation
         validate_navigation(value['navigation'],item['documents'])
@@ -172,6 +175,7 @@ def portable_items(value):
             if len(keys)!=1 or not isinstance(doc[keys[0]],str) or len(doc[keys[0]])>1000000:
                 raise ValueError('Invalid document body')
             clean={k:doc[k] for k in ('id','title',keys[0])}
+            clean.update(w.audience_fields(doc))
             if 'path' in doc:
                 path=doc['path']
                 if not isinstance(path,str) or len(path)>1000 or not path or '\\' in path or ':' in path or PurePosixPath(path).is_absolute() or '..' in PurePosixPath(path).parts:

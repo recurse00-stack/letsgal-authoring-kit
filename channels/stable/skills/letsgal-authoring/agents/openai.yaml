@@ -1,4 +1,4 @@
 interface:
   display_name: "LetsGal Studio 创作"
   short_description: "制作 LetsGal Studio 剧情、演出、音频、界面与扩展，按工程版本选用资料"
-  default_prompt: "使用 $letsgal-authoring，核对本 Skill 的Stable通道与目标工程，再完成已授权内容和相关验证。"
+  default_prompt: "使用 $letsgal-authoring，结合目标和所给材料完成创作或排错。涉及正式版工程操作时核对身份、授权范围和实际结果。"

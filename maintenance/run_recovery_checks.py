@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import workbench_runtime as runtime
 
 def snapshot(root):
     return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -40,6 +41,12 @@ def main():
     profile = area/'preferences/user.md'; profile.write_text('Personal recovery note.\n', 'utf-8')
     plugin = area/'plugins/fixture/1.0.0/SKILL.md'; plugin.parent.mkdir(parents=True); plugin.write_text('User plugin knowledge.\n', 'utf-8')
     user_before = snapshot(area)
+    # The user just edited the source outside the UI. Compute the expected refreshed view.
+    expected, report = runtime.refresh_changes(area)
+    assert report['status']=='ready'
+    page=area/'workbench/MANUAL.html'
+    expected_page=expected[page]
+    assert b'Personal recovery note.' in expected_page and page.read_bytes()!=expected_page
     code, removed = invoke('Uninstall')
     backup = Path(removed['backup'])
     record('uninstall keeps complete recoverable backup', code == 0 and not target.exists() and snapshot(backup) == before)
@@ -56,7 +63,11 @@ def main():
     record('leftover staging does not overwrite valid target', code == 0 and snapshot(target) == before)
     record('leftover staging remains available for inspection', snapshot(orphan) == orphan_before)
     user_after = snapshot(area)
-    record('reinstall retains preferences and plugin bytes', all(user_after.get(k) == v for k,v in user_before.items() if k != 'installer-state.json'))
+    record('reinstall retains preferences and plugin bytes', all(user_after.get(k) == v for k,v in user_before.items() if k not in ('installer-state.json','workbench/MANUAL.html')))
+    record('reinstall refreshes exactly the derived Wiki', page.read_bytes()==expected_page)
+    record('prior derived Wiki retained for recovery', any(
+        hashlib.sha256(p.read_bytes()).hexdigest()==user_before['workbench/MANUAL.html']
+        for p in (area/'backups').glob('*/workbench/MANUAL.html')))
     report = {'checks': results, 'passed': len(results), 'failed': 0,
               'scope': 'Real install, uninstall and backup copy restoration; interrupted staging is simulated, not an OS power-loss test.'}
     (root/'results.json').write_text(json.dumps(report, indent=2), 'utf-8')

@@ -28,6 +28,18 @@ Wiki 条目沿现有字段约定，含文档 ID、标题及 HTML。条目 uid �
 
 原载荷 `files` 的每项都要在指定目录内并通过校验。正文中的脚本、嵌入窗口和外部资源不会执行；新包无需为总 Wiki 提供自己的 JavaScript 或 CSS。没有人类手册时可以明确登记 Skill 资料，不用其他版本手册替代。
 
+## 区分文档读者
+
+文档的 `audience` 字段可选。清单、预编译 HTML 文档和独立挂载资料都能保留它。阅读分类不参与资料身份计算，不改变旧版文档 ID，也不控制 AI 的加载权限。
+
+| 值 | 用途 | 在工作台中 |
+| --- | --- | --- |
+| `creator` | 操作、案例、排错 | 默认阅读、搜索与打印 |
+| `shared` | 两类文档可共同引用的参数和事实 | 与创作指南一起查阅，保持单一原文 |
+| `ai` | 供模型选择接口和执行的约束 | 独立目录、搜索和打印，原有直达链接可用 |
+
+旧资料未标注时，明确的 `SKILL.md`、`AI-GUIDE.md`、编排指南标识或“按任务读取”与“关键不变量”的标题组合可作为提示。其余按创作者资料处理。预编译文档缺少原文件名时请显式标注。混合资料包以人工教程为推荐首页，AI 仍从匹配版本的 Skill 入口按需读取。
+
 ## 为指南提供导览
 
 原 Markdown 清单以及预编译 Wiki item 均可增加 `navigation`，原 schema 版本保持兼容。字段见 [Wiki schema](../maintenance/wiki-manifest.schema.json)，[合成登记示例](../templates/package-registration.example.json)包含完整位置。
@@ -73,6 +85,12 @@ python workbench/workbench_packages.py register --user-area . --manifest registr
 原 `workbench_runtime.py state` 增加 `--package-type addon|plugin-guide` 和 `--show-when-paused yes|no`。选版不会隐式启用。自动匹配可在页面选择“自动匹配工程”。
 
 本机页面通过仅回环监听的管理服务调用列举、读取和状态保存接口。保存必须携带原状态指纹；冲突返回409，失败返回明确原因。状态和总 Wiki 同一事务写入，改前备份、失败恢复。浏览器显示“已保存”后才采用新状态。
+
+批量定位可在用户区执行下面的命令。每个 `--target` 只读取所指包的登记。按返回顺序逐项处理，`ready` 仍需实际读取正文，`paused` 不读取，`unregistered` 沿旧索引定位。自动选版需提供实际插件版本，固定选版不匹配时返回差异。错误项返回 `error`，整体状态为 `partial` 且退出码为 1，其他项仍可用。`complete` 表示查询结束。
+
+```text
+python -B workbench/workbench_packages.py resolve-many --user-area . --target personal/letsgal-personal --target plugin-guide/example.weather@1.0.0
+```
 
 ## 阅读数据与责任范围
 
