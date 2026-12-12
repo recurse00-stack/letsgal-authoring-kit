@@ -21,7 +21,9 @@ if previous_manifest.get('owner')!='letsgal-authoring-kit':
     p.error('Provide an unmodified previous release of this kit')
 bundle=Path(__file__).resolve().parents[1]
 version=json.loads(manifest_path(bundle).read_text('utf-8'))['version']
-if version==previous_version: p.error('The upgrade baseline must be a different release')
+revision=json.loads(manifest_path(bundle).read_bytes()).get('revision')
+previous_revision=json.loads(manifest_path(previous).read_bytes()).get('revision')
+if (version,revision)==(previous_version,previous_revision): p.error('Provide a different version or revision')
 args.scratch.mkdir()
 checks=[]
 
@@ -30,8 +32,27 @@ def snapshot(root):
             for f in root.rglob('*') if f.is_file()}
 
 def user_snapshot(root):
-    # installer-state.json belongs to the importer and records UI choices; all other files are user-owned.
-    return {name:sha for name,sha in snapshot(root).items() if name!='installer-state.json'}
+    # Keep the contract narrow. Ignore only installer output, verified generated files and new recovery trees.
+    generated={'MANUAL.base.html','MANUAL.html','document-links.json','Open-Workbench.cmd',
+               'workbench_runtime.py','workbench_packages.py','workbench_server.py','workbench_personal.py','workbench_mounts.py'}
+    def derived(name):
+        return name=='installer-state.json' or name in {'workbench/'+f for f in generated} or (
+            name.startswith('workbench/documents/') and len(Path(name).stem)==24 and Path(name).suffix=='.txt')
+    return {name:sha for name,sha in snapshot(root).items() if not derived(name) and not name.startswith('backups/')}
+
+def verify_rebuild(area, old):
+    import workbench_runtime as runtime
+    current=snapshot(area)
+    output,report=runtime.refresh_changes(area)
+    assert report['status']=='ready' and all(p.read_bytes()==content for p,content in output.items())
+    # Every replaced byte of an existing derived file has to be in a recovery package.
+    for rel, sha in old.items():
+        if rel=='installer-state.json' or current.get(rel)==sha:
+            continue
+        assert rel.startswith('workbench/') and not rel.startswith(('workbench/packages/','workbench/libraries/'))
+        assert any(name.startswith('backups/') and name.endswith('/'+rel) and value==sha
+                   for name,value in current.items()),rel
+    return True
 
 def record(name,ok):
     checks.append({'name':name,'passed':bool(ok)})
@@ -66,11 +87,13 @@ for shell in filter(None,[shutil.which('powershell.exe'),shutil.which('pwsh.exe'
     fixtures(area)
     (area/'user-notes.txt').write_bytes(b'Unmanaged user file.\n')
     outside=root/'plugin-code'; outside.mkdir(); (outside/'source.ts').write_bytes(b'// User plugin source, do not modify.\n')
-    before=user_snapshot(area); source_before=snapshot(outside)
+    before=user_snapshot(area); source_before=snapshot(outside); original=snapshot(area)
     code,result=run(home)
     record(label+' repeat install preserves every user-owned byte',code==0 and result['action']=='already_current' and user_snapshot(area)==before and snapshot(outside)==source_before)
+    record(label+' profile refreshed and old Wiki recoverable',verify_rebuild(area,original))
+    complete=snapshot(area)
     code,result=run(home,'Check')
-    record(label+' check never rewrites user files',code==0 and user_snapshot(area)==before)
+    record(label+' check never rewrites user files',code==0 and snapshot(area)==complete)
     code,result=run(home,'Uninstall')
     record(label+' uninstall preserves preferences all plugin versions and source',code==0 and not target.exists() and Path(result['backup']).is_dir() and user_snapshot(area)==before and snapshot(outside)==source_before)
     code,result=run(home)
@@ -82,28 +105,29 @@ for shell in filter(None,[shutil.which('powershell.exe'),shutil.which('pwsh.exe'
     fixtures(old_area)
     code,result=run(old_home,source=previous)
     old_target=old_home/'.agents/skills/letsgal-authoring'
-    old_skill=snapshot(old_target); old_user=user_snapshot(old_area)
+    old_skill=snapshot(old_target); old_user=user_snapshot(old_area); original=snapshot(old_area)
     record(label+' real '+previous_version+' baseline installed',code==0 and json.loads((old_target/'.install-receipt.json').read_text('utf-8'))['version']==previous_version)
     code,result=run(old_home)
-    record(label+' real version upgrade succeeds with complete old backup',code==0 and json.loads((old_target/'.install-receipt.json').read_text('utf-8'))['version']==version and snapshot(Path(result['backup']))==old_skill)
+    record(label+' real version upgrade succeeds with complete old backup',code==0 and json.loads((old_target/'.install-receipt.json').read_text('utf-8'))['version']==version and json.loads((old_target/'.install-receipt.json').read_bytes())['revision']==revision and snapshot(Path(result['backup']))==old_skill)
+    record(label+' upgrade preserves previous generated pages and updates current view',verify_rebuild(old_area,original))
     record(label+' upgrade preserves legacy preferences and all plugin files',user_snapshot(old_area)==old_user and Path(result['profile'])==legacy)
     record(label+' upgrade cannot shadow legacy preferences with blank defaults',not (old_area/'preferences/user.md').exists() and (old_area/'preferences').is_dir())
 
     canonical=old_area/'preferences/user.md'; canonical.write_bytes(b'New preferences with a deliberate conflict.\n')
-    both=user_snapshot(old_area)
+    both=user_snapshot(old_area); original=snapshot(old_area)
     code,result=run(old_home)
-    record(label+' coexisting preferences stay intact and new path is reported',code==0 and Path(result['profile'])==canonical and user_snapshot(old_area)==both)
+    record(label+' coexisting preferences stay intact and new path is reported',code==0 and Path(result['profile'])==canonical and user_snapshot(old_area)==both and verify_rebuild(old_area,original))
 
     # Corrupted source must stop before changing either public Skill or user area.
     bad_bundle=root/'corrupt bundle'; shutil.copytree(bundle,bad_bundle)
     (payload(bad_bundle)/'SKILL.md').write_bytes(b'CORRUPTED MANIFEST CONTENT')
-    intact_skill=snapshot(old_target); intact_user=user_snapshot(old_area)
+    intact_skill=snapshot(old_target); intact_user=snapshot(old_area)
     code,result=run(old_home,source=bad_bundle)
-    record(label+' failed update preserves existing skill preferences and plugins',code!=0 and snapshot(old_target)==intact_skill and user_snapshot(old_area)==intact_user)
+    record(label+' failed update preserves existing skill preferences and plugins',code!=0 and snapshot(old_target)==intact_skill and snapshot(old_area)==intact_user)
     (old_target/'user-extra.txt').write_bytes(b'User edit inside public Skill.\n')
     edited=snapshot(old_target)
     code,result=run(old_home)
-    record(label+' modified public skill stops without backup consent or user changes',code!=0 and result.get('requires_backup') and snapshot(old_target)==edited and user_snapshot(old_area)==intact_user)
+    record(label+' modified public skill stops without backup consent or user changes',code!=0 and result.get('requires_backup') and snapshot(old_target)==edited and snapshot(old_area)==intact_user)
 
     for case in ['preferences-file','profile-directory','plugins-file']:
         h=root/case; a=h/'.letsgal-authoring'; a.mkdir(parents=True)
@@ -114,7 +138,7 @@ for shell in filter(None,[shutil.which('powershell.exe'),shutil.which('pwsh.exe'
         record(label+' '+case+' rejects before target mutation',code!=0 and snapshot(h)==saved and not (h/'.agents').exists())
 
 report={'version':version,'checks':checks,'passed':len(checks),'failed':0,
-        'previous_version':previous_version,
+        'previous_version':previous_version,'revision':revision,'previous_revision':previous_revision,
         'scope':'Isolated real previous-release upgrade and byte-preservation tests; no private homes or plugin code execution.'}
 (args.scratch/'results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n','utf-8')
 print(json.dumps({'passed':len(checks),'failed':0}))

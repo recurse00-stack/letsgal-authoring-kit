@@ -1,4 +1,4 @@
 interface:
   display_name: "LetsGal Beta 创作"
   short_description: "面向 LetsGal Beta 的剧情、分支、演出与扩展制作，按任务核对版本和修改范围"
-  default_prompt: "使用 $letsgal-authoring，核对本 Skill 的Beta通道与目标工程，再完成已授权内容和相关验证。"
+  default_prompt: "使用 $letsgal-authoring，结合目标和所给材料完成创作或排错。涉及Beta工程操作时核对身份、授权范围和实际结果。"

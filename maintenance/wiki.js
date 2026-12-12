@@ -1,8 +1,8 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id), data=JSON.parse($('wiki-data').textContent);
-  const labels={main:'主 Skill',skills:'Skill Wiki',references:'创作参考',personal:'个人资料'};
-  const modules={main:{title:'主体',summary:'主 Skill 的安装、连接与工程制作指南。'},skills:{title:'Skill Wiki',summary:'插件指南与功能型附属资料。'},personal:{title:'个性化',summary:'先写下自己的要求，再选择适合自己的创作参考。'}};
+  const labels={main:'引擎创作',skills:'插件指南',references:'创作参考',personal:'个人资料'};
+  const modules={main:{title:'引擎创作',summary:'安装、连接与剧情制作'},skills:{title:'插件指南',summary:'按插件与阅读版本查用法'},personal:{title:'个性化',summary:'我的要求、记忆和创作参考'}};
   const moduleOf=section=>section==='references'?'personal':section;
   const personalKey='personal/letsgal-personal';
   const helpIds=new Set(['wiki09','wiki10','wiki11']);
@@ -38,6 +38,8 @@
       for(const d of i.documents){if(!d||!/^[a-z0-9][a-z0-9-]{0,60}$/.test(d.id)||!safeString(d.title)||seen.has(d.id))throw Error('资料文档无效或重复。');
         const htmlOK=typeof d.html==='string'&&d.html.length<=1000000&&d.markdown===undefined;
         const mdOK=typeof d.markdown==='string'&&d.markdown.length<=1000000&&d.html===undefined;
+        if(d.audience!==undefined&&!['creator','shared','ai'].includes(d.audience))throw Error('资料的阅读对象无效。');
+        if(d.path!==undefined&&!safeString(d.path,1000))throw Error('资料文档路径无效。');
         if(!htmlOK&&!mdOK)throw Error('资料文档正文无效。');seen.add(d.id);}
       if(i.package_key?.startsWith('personal/')&&(i.package_key!==personalKey||i.section!=='personal'))throw Error('个人资料身份无效。');
       validateNavigation(i.navigation,i.documents);
@@ -106,12 +108,38 @@
     }
     return readableContent(template.innerHTML,prefix,itemPrefix);
   }
+  function documentAudience(item,doc,body){
+    // Keep legacy IDs and content intact. Ambiguous human tutorials stay readable.
+    if(item.package_key===personalKey)return 'creator';
+    if(doc.audience)return doc.audience;
+    if(/(?:^|\/)(?:skill|ai-guide)\.md$/i.test(doc.path||''))return 'ai';
+    if(/(?:^|[·：:｜|/–—-]\s*)AI\s*(编排指南|执行指引|操作指令|调用指南|指令集|工作指令|Skill)\s*$/i.test(doc.title.trim()))return 'ai';
+    const headings=new Set([...body.querySelectorAll('h2,h3')].map(h=>h.textContent.trim()));
+    if(headings.has('按任务读取')&&headings.has('关键不变量'))return 'ai';
+    if(/^先读\s*references\/AI-GUIDE\.md/i.test(body.querySelector('p')?.textContent.trim()||''))return 'ai';
+    return 'creator';
+  }
+  const aiPages=edition=>edition?.pages.filter(p=>p.audience==='ai')||[];
+  const creatorPages=edition=>edition?.pages.filter(p=>p.audience!=='ai')||[];
+  function aiLinks(edition){
+    return aiPages(edition).map(p=>link(p.title,p.id,'ai-doc'));
+  }
+  function fillAIShelf(){
+    const catalog=$('ai-catalog');catalog.replaceChildren();
+    for(const space of spaces)for(const edition of space.versions){
+      if(!aiPages(edition).length)continue;
+      const shelf=text('section',undefined,'ai-disclosure');
+      const title=text('h2');title.append(link(space.title+' · '+edition.version,spaceHash(space.key,edition.uid)));
+      shelf.append(title,...aiLinks(edition));catalog.append(shelf);
+    }
+    if(!catalog.childElementCount)catalog.append(text('p','当前可见的指南中还没有独立的 AI 参考。'));
+  }
   function groupsFor(edition){
     const nav=edition.navigation||{}, used=new Set();
     const groups=(nav.groups||[]).map(g=>({...g,pages:g.documents.map(id=>{used.add(id);return edition.pages.find(p=>p.docId===id);})}));
     const remaining=edition.pages.filter(p=>!used.has(p.docId));
     if(remaining.length)groups.push({title:groups.length?'其他资料':'文档',summary:'',pages:remaining});
-    return groups;
+    return groups.map(g=>({...g,pages:g.pages.filter(p=>p.audience!=='ai')})).filter(g=>g.pages.length);
   }
   function registerLibrary(value){
     const incoming=validateLibrary(value),articles=[],descriptors=[];
@@ -119,8 +147,11 @@
       const id=i.uid+'-'+d.id,a=text('article',undefined,'article');a.id=id;a.dataset.area=i.section;a.dataset.external='true';
       a.append(text('p',i.title+(i.package_key===personalKey?'':(' · '+i.version)),'eyebrow'));
       if(i.package_key!==personalKey&&i.revision){const details=text('details',undefined,'article-details');details.append(text('summary','资料版本详情'),text('code',i.revision));a.append(details);}
-      const body=d.markdown!==undefined?markdownBody(d.markdown,id,i.uid,d,i.documents):readableContent(d.html,id,i.uid);if(!body.querySelector('h1'))a.append(text('h1',d.title));a.append(body);
-      articles.push(a);descriptors.push({id,docId:d.id,area:i.section,title:d.title,summary:'',external:true,spaceKey:itemKey(i),editionUid:i.uid});
+      const body=d.markdown!==undefined?markdownBody(d.markdown,id,i.uid,d,i.documents):readableContent(d.html,id,i.uid);
+      const audience=documentAudience(i,d,body);a.dataset.audience=audience;
+      if(audience==='ai')a.firstChild.prepend('AI 参考 · ');
+      if(!body.querySelector('h1'))a.append(text('h1',d.title));a.append(body);
+      articles.push(a);descriptors.push({id,audience,docId:d.id,area:i.section,title:d.title,summary:'',external:true,spaceKey:itemKey(i),editionUid:i.uid});
     }
     const builtin=data.pages.map(p=>({...p,docId:p.id,spaceKey:helpIds.has(p.id)?null:'core',editionUid:helpIds.has(p.id)?null:'core',area:helpIds.has(p.id)?p.area:'main'}));
     const corePages=builtin.filter(p=>p.spaceKey==='core');
@@ -152,10 +183,17 @@
   }
   const moduleIcons=Object.fromEntries(Object.entries({main:'<path d="M4 5h6a3 3 0 0 1 3 3v13a4 4 0 0 0-4-3H4zM13 8a3 3 0 0 1 3-3h5v13h-4a4 4 0 0 0-4 3"/>',skills:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',personal:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/>'}).map(([key,path])=>[key,'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">'+path+'</svg>']));
   function fillHome(category='all'){
-    const home=category==='all';show('module-grid',home);show('module-directory',!home);show('home-tools',home);
+    const home=category==='all';show('task-desk',home);show('guide-heading',home);show('module-grid',home);show('module-directory',!home);show('home-tools',home);
     $('home-view').querySelector('.home-credit').hidden=!home;
-    $('module-grid').replaceChildren(...Object.entries(modules).map(([key,m],n)=>{const a=link('', 'module/'+key,'module-card');a.dataset.module=key;const top=text('div',undefined,'module-card-top'),icon=text('span',undefined,'module-icon');icon.innerHTML=moduleIcons[key];top.append(icon,text('span','0'+(n+1),'module-number'));a.append(top,text('h2',m.title),text('p',m.summary),text('strong','进入模块 →'));return a;}));
-    $('workspace-count').textContent='三个模块 · '+spaces.length+' 份可读指南';
+    const cards=Object.entries(modules).map(([key,m])=>{
+      const a=link('','module/'+key,'module-card'),icon=text('span',undefined,'module-icon');
+      a.dataset.module=key;icon.innerHTML=moduleIcons[key];
+      const top=text('div',undefined,'module-card-top');top.append(icon);
+      a.append(top,text('h2',m.title),text('p',m.summary));
+      return a;
+    });
+    $('module-grid').replaceChildren(...cards);
+    $('workspace-count').textContent=spaces.length+' 份可读指南 · 本地离线检索';
     if(home)return;
     const m=modules[category];$('module-title').textContent=m.title;$('module-description').textContent=m.summary;$('module-eyebrow').textContent='WORKSPACE / '+category.toUpperCase();show('module-personal-edit',category==='personal');
     const chosen=spaces.filter(s=>moduleOf(s.section)===category);const grid=$('space-grid');grid.replaceChildren();
@@ -175,7 +213,11 @@
       if(edition.status==='paused')$('space-meta').append(text('span','AI 已暂停 · 手册可阅读','badge paused'));
       if(space.key==='core')$('space-meta').append(text('span','Stable 与 Beta 双通道','badge'));
     }
-    const start=edition?.pages.find(p=>p.docId===edition.navigation?.start)||edition?.pages[0];
+    const readable=creatorPages(edition), references=aiPages(edition);
+    const start=readable.find(p=>p.docId===edition.navigation?.start)||readable.find(p=>p.audience==='creator')||readable[0];
+    show('ai-only',!!edition&&!start);show('guide-ai',!!references.length);
+    $('guide-ai').open=!start;$('guide-ai-count').textContent=String(references.length);
+    $('ai-links').replaceChildren(...aiLinks(edition));
     show('space-start',Boolean(start));if(start){$('space-start').href='#'+start.id;$('space-start').textContent='开始阅读：'+start.title+' →';}
     show('version-choice',!edition);$('version-choice').replaceChildren();
     if(!edition){$('version-choice').append(text('h3','选择阅读版本'),text('p','这里的选择只改变阅读内容，AI 使用版本仍由包管理决定。'));
@@ -201,14 +243,27 @@
     const nav=$('rail-chapters');nav.replaceChildren();
     const add=(title,hash,current)=>{const a=link(title,hash);if(current)a.setAttribute('aria-current','page');nav.append(a);};
     if(space){add('← '+modules[moduleOf(space.section)].title,'module/'+moduleOf(space.section),false);add('指南首页',spaceHash(space.key,edition?.uid),!article);
-      if(edition)for(const group of groupsFor(edition)){nav.append(text('p',group.title,'rail-group'));for(const p of group.pages)add(p.title,p.id,p.id===article?.id);}
+      if(edition){
+        for(const group of groupsFor(edition)){
+          nav.append(text('p',group.title,'rail-group'));
+          for(const p of group.pages)add(p.title,p.id,p.id===article?.id);
+        }
+        if(aiPages(edition).length){
+          const details=text('details',undefined,'rail-ai');
+          details.open=article?.dataset.audience==='ai'||!creatorPages(edition).length;
+          const links=aiLinks(edition);
+          for(const a of links)if(article&&a.hash==='#'+article.id)a.setAttribute('aria-current','page');
+          details.append(text('summary','AI 参考'),...links);nav.append(details);
+        }
+      }
       else for(const v of space.versions)add('版本 '+v.version,spaceHash(space.key,v.uid),false);
     }else if(mode==='editor'){
       $('rail-context').textContent='我的个人包';add('← 个性化','module/personal',false);
       for(const [key,title] of Object.entries({requirements:'我的要求',memory:'长期记忆',guide:'我的指南'}))add(title,'personal-edit/'+key,context.editorKey===key);
     }else{
       for(const [key,m] of Object.entries(modules))add(m.title,'module/'+key,context.category===key);
-      if(['home','packages','help','all'].includes(mode)){add('包管理','packages',mode==='packages');add('使用与接入','help',mode==='help');add('完整阅读与打印','all',mode==='all');}
+      if(['home','packages','help','all','ai-guides'].includes(mode)){add('包管理','packages',mode==='packages');add('使用与接入','help',mode==='help');add('阅读与打印','all',mode==='all');}
+      if(pages.some(p=>p.audience==='ai'))add('AI 参考','ai-guides',mode==='ai-guides');
       if(mode==='help'||article)for(const p of pages.filter(p=>helpIds.has(p.id)))add(p.title,p.id,p.id===article?.id);
     }
     $('rail-home').toggleAttribute('aria-current',mode==='home');
@@ -224,6 +279,46 @@
   window.addEventListener('scroll',()=>{if(!tocPending){tocPending=true;requestAnimationFrame(updateToc);}},{passive:true});
   new ResizeObserver(entries=>{document.documentElement.style.setProperty('--topbar-height',Math.ceil(entries[0].target.getBoundingClientRect().height)+'px');updateToc();}).observe(document.querySelector('.topbar'));
   $('edition-state').textContent=(data.revision||'').includes('preview')?'· 本地候选':'· 发行版';
+  function setReadingScope(article,mode,edition,category){
+    for(const p of pages){
+      const a=$(p.id),ai=p.audience==='ai';
+      a.hidden=mode==='all'?ai:a!==article;
+      const include=article?a===article:mode==='ai-guides'?ai:!ai&&(edition?p.editionUid===edition.uid:mode==='help'?helpIds.has(p.id):mode==='module'?moduleOf(p.area)===category:['home','all','packages'].includes(mode));
+      a.classList.toggle('print-included',include);
+    }
+    $('print-manual').disabled=!document.querySelector('.print-included');
+    $('print-manual').textContent=article?'打印本页':mode==='ai-guides'?'打印 AI 参考':mode==='space'?'打印本指南':mode==='module'?'打印本模块':'打印创作指南';
+  }
+  function setReadingLinks(page,edition,isAI){
+    const onward=$('reader-nav');onward.replaceChildren();
+    if(page&&edition){
+      const order=isAI?aiPages(edition):groupsFor(edition).flatMap(group=>group.pages);
+      const at=order.findIndex(p=>p.id===page.id);
+      if(isAI)onward.append(link('AI 参考目录','ai-guides'));
+      if(at>0)onward.append(link('上一篇 · '+order[at-1].title,order[at-1].id));
+      if(at>=0&&at<order.length-1)onward.append(link('下一篇 · '+order[at+1].title,order[at+1].id));
+    }
+    onward.hidden=!onward.childElementCount;
+  }
+  function setSearchScope(space,edition,mode,category,isAI){
+    const searchScope=$('search-scope'),hasAI=pages.some(p=>p.audience==='ai'),hasLocalAI=!!aiPages(edition).length;
+    for(const [key,enabled] of [['ai',hasAI],['current-ai',hasLocalAI]]){
+      const opt=searchScope.querySelector('[value="'+key+'"]');opt.disabled=!enabled;opt.hidden=!enabled;
+    }
+    const current=searchScope.querySelector('[value="current"]');
+    current.disabled=!creatorPages(edition).length;current.textContent=edition?'当前指南'+(space.key===personalKey?'':' · '+edition.version):'当前指南';
+    const wanted=mode==='ai-guides'&&hasAI?'ai':isAI||edition&&current.disabled?'current-ai':edition?'current':mode==='module'?category:'all';
+    const scopeKey=[edition?.uid,category,wanted].join('|');
+    if(scopeKey!==lastScope||searchScope.selectedOptions[0]?.disabled){searchScope.value=wanted;lastScope=scopeKey;}
+    search();
+  }
+  function setBreadcrumb(space,edition,mode,category,editorKey,page){
+    const crumb=$('breadcrumb');crumb.replaceChildren();
+    if(space){crumb.append(link(modules[category].title,'module/'+category),document.createTextNode(' / '),link(space.title,spaceHash(space.key,edition?.uid)));if(page)crumb.append(document.createTextNode(' / '+page.title));}
+    else if(mode==='editor')crumb.append(link('个性化','module/personal'),document.createTextNode(' / '),link('我的个人包',spaceHash(personalKey)),document.createTextNode(' / '+({requirements:'我的要求',memory:'长期记忆',guide:'我的指南'}[editorKey])));
+    else crumb.textContent=mode==='module'?modules[category].title:mode==='editor'?'个性化 / 编辑我的个人包':page?.title||({home:'主页','ai-guides':'AI 参考',packages:'包管理',help:'使用与接入',all:'创作指南合辑',missing:'资料暂不可读'}[mode]);
+    $('reader-back').href='#'+(space?spaceHash(space.key,edition?.uid):'help');$('reader-back').textContent='← 返回'+(space?space.title:'使用与接入');
+  }
   function route(scroll=true){
     report('');
     let raw=location.hash.slice(1)||'home',hash;try{hash=decodeURIComponent(raw);}catch{hash='invalid';}
@@ -235,35 +330,29 @@
     }else if(raw.startsWith('personal-edit/')){editorKey=raw.split('/')[1];if(['requirements','memory','guide'].includes(editorKey)){mode='editor';category='personal';}else missing=true;}
     else if(raw.startsWith('module/')&&modules[raw.split('/')[1]]){mode='module';category=raw.split('/')[1];}
     else if(['main','category/main','skills','references','personal'].includes(hash)){mode='module';category=hash==='category/main'?'main':moduleOf(hash);}
-    else if(['packages','help','all','home'].includes(hash))mode=hash;
+    else if(['packages','help','all','home','ai-guides'].includes(hash))mode=hash;
     else missing=true;
     if(missing){mode='missing';space=null;edition=null;article=null;}
     if(space)category=moduleOf(space.section);
     context={space,edition,article,mode,category,editorKey};
+    show('ai-shelf',mode==='ai-guides');if(mode==='ai-guides')fillAIShelf();
     show('home-view',mode==='home'||mode==='module');show('hero',mode==='home');show('personal-editor',mode==='editor');show('edit-personal',space?.key===personalKey);show('space-view',mode==='space');show('help-view',mode==='help');show('packages',mode==='packages');show('unavailable-view',mode==='missing');show('reader-view',mode==='reader'||mode==='all');
-    for(const a of document.querySelectorAll('#articles .article')){a.hidden=mode!=='all'&&a!==article;const include=article?a===article:edition?edition.pages.some(p=>p.id===a.id):mode==='help'?helpIds.has(a.id):mode==='module'?moduleOf(pages.find(p=>p.id===a.id)?.area)===category:['home','all','packages'].includes(mode);a.classList.toggle('print-included',include);}
-    $('print-manual').disabled=mode==='editor'||mode==='missing'||mode==='space'&&!edition;
-    $('print-manual').textContent=article?'打印本页':mode==='space'?'打印本指南':'打印全部';
+    const isAI=page?.audience==='ai';
+    setReadingScope(article,mode,edition,category);
+    setReadingLinks(page,edition,isAI);
     $('articles').classList.toggle('reading-all',mode==='all');
     if(mode==='home'||mode==='module')fillHome(category);if(mode==='space')fillSpace(space,edition);
     fillRail(space,edition,article,mode);
-    const crumb=$('breadcrumb');crumb.replaceChildren();
-    if(space){crumb.append(link(modules[category].title,'module/'+category),document.createTextNode(' / '),link(space.title,spaceHash(space.key,edition?.uid)));if(page)crumb.append(document.createTextNode(' / '+page.title));}
-    else if(mode==='editor')crumb.append(link('个性化','module/personal'),document.createTextNode(' / '),link('我的个人包',spaceHash(personalKey)),document.createTextNode(' / '+({requirements:'我的要求',memory:'长期记忆',guide:'我的指南'}[editorKey])));
-    else crumb.textContent=mode==='module'?modules[category].title:mode==='editor'?'个性化 / 编辑我的个人包':page?.title||({home:'主页',packages:'包管理',help:'使用与接入',all:'完整阅读',missing:'资料暂不可读'}[mode]);
-    $('reader-back').href='#'+(space?spaceHash(space.key,edition?.uid):'help');$('reader-back').textContent='← 返回'+(space?space.title:'使用与接入');
+    setBreadcrumb(space,edition,mode,category,editorKey,page);
     $('toc').replaceChildren();tocHeadings=article?[...article.querySelectorAll('h2[id],h3[id]')]:[];if(tocHeadings.length){$('toc').append(text('b','本页内容'));for(const h of tocHeadings){const a=link(h.textContent,h.id);a.dataset.depth=h.tagName==='H3'?'3':'2';$('toc').append(a);}}requestAnimationFrame(updateToc);
     if(mode==='editor')window.dispatchEvent(new CustomEvent('letsgal-editor-route',{detail:{document:editorKey}}));
-    const scopeKey=edition?.uid||category;const current=$('search-scope').querySelector('[value="current"]');current.disabled=!edition;current.textContent=edition?'当前指南'+(space.key===personalKey?'':' · '+edition.version):'当前指南';
-    if(scopeKey!==lastScope){$('search-scope').value=edition?'current':mode==='module'?category:'all';lastScope=scopeKey;}
-    $('search').placeholder=edition?'搜索'+space.title+'…':'搜索全部指南、方法与资料…';$('search').setAttribute('aria-label',edition?'搜索当前指南':'搜索工作台');
-    if($('search').value.trim())search();
+    setSearchScope(space,edition,mode,category,isAI);
     $('rail').classList.remove('open');$('menu-toggle').setAttribute('aria-expanded','false');
     if(scroll){if(article)requestAnimationFrame(()=>{const target=$(hash)||article;target.scrollIntoView({block:'start'});target.setAttribute('tabindex','-1');target.focus({preventScroll:true});});else window.scrollTo(0,0);}
   }
   function rebuildIndex(){
     index=[];
-    for(const page of pages){const article=$(page.id);if(!article)continue;let chunk={id:page.id,title:page.title,text:'',page:page.title,area:page.area,spaceKey:page.spaceKey,editionUid:page.editionUid};
+    for(const page of pages){const article=$(page.id);if(!article)continue;let chunk={ai:page.audience==='ai',id:page.id,title:page.title,text:'',page:page.title,area:page.area,spaceKey:page.spaceKey,editionUid:page.editionUid};
       for(const child of article.children){if(/^H[23]$/.test(child.tagName)){if(chunk.text.trim())index.push(chunk);chunk={...chunk,id:child.id||page.id,title:child.textContent,text:''};}const copy=child.cloneNode(true);copy.querySelectorAll('button').forEach(n=>n.remove());chunk.text+=' '+copy.textContent;}
       if(chunk.text.trim())index.push(chunk);
     }
@@ -283,7 +372,11 @@
     ['黑白', '灰度', 'grayscale'],
     ['彩色', '原色'],
     ['插图', '插画'],
-    ['退场', '移除', '消失']
+    ['退场', '移除', '消失'],
+    ['续作', '中断', '接着做', '上次'],
+    ['台词', '改字', '改词', '对白'],
+    ['录屏', '录像', '视频'],
+    ['读回', '回读', '核对']
   ];
   const searchVocabulary = new Map();
   for (const group of searchConcepts) {
@@ -320,14 +413,18 @@
 
   function search(){
     const query=$('search').value.trim().slice(0,120),scope=$('search-scope').value;show('clear-search',!!query);show('search-results',!!query);
+    const ai=scope==='ai'||scope==='current-ai',local=scope==='current'||scope==='current-ai';
+    const name=local?context.space?.title||'当前指南':$('search-scope').selectedOptions[0]?.textContent||'创作指南';
+    $('search').placeholder=ai?'搜索 AI 参考…':scope==='all'?'搜索创作指南，试试“换背景音乐”…':'搜索'+name+'…';
+    $('search').setAttribute('aria-label','搜索'+name);
     if(!query){$('result-list').replaceChildren();return;}
-    const rows=index.filter(i=>scope==='all'||scope==='current'&&i.editionUid===context.edition?.uid||moduleOf(i.area)===scope);
+    const rows=index.filter(i=>i.ai===ai&&(local?i.editionUid===context.edition?.uid:scope==='all'||scope==='ai'||moduleOf(i.area)===scope));
     const words=[...new Set(query.toLocaleLowerCase().split(/\s+/).filter(Boolean))];
     let found=findSections(rows,words.map(t=>[t]));
     if(!found.length)found=findSections(rows,questionGroups(query));
     $('search-count').textContent=found.length?found.length+' 个相关段落'+(found.length>60?' · 显示前 60 个':''):'没有找到匹配内容';
     const results=found.slice(0,60).map(i=>{const terms=i.terms;const a=link('',i.id,'search-item'),s=spaces.find(s=>s.key===i.spaceKey),v=s?.versions.find(v=>v.uid===i.editionUid);a.append(text('small',(s?s.title+' / '+v.version:'工作台帮助')+' / '+i.page));const title=text('strong');marked(title,i.title,terms);a.append(title);const at=Math.min(...terms.map(t=>i.text.toLocaleLowerCase().indexOf(t)).filter(n=>n>=0),i.text.length),start=Math.max(0,at-36),p=text('p');marked(p,(start?'…':'')+i.text.slice(start,start+150)+(i.text.length>start+150?'…':''),terms);a.append(p);a.addEventListener('click',()=>{$('search').value='';search();if(location.hash==='#'+i.id)route();});return a;});
-    if(!results.length)results.push(text('p','试试其他关键词，或将范围切换为全部工作台。'));
+    if(!results.length)results.push(text('p',ai?'试试其他关键词，或切换到创作指南。':'可换个说法，或在搜索框右侧切换资料范围。'));
     $('result-list').replaceChildren(...results);
   }
   function attachCopyButtons() {

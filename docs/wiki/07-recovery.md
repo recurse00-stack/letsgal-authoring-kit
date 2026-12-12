@@ -136,6 +136,22 @@ Windows 内嵌预览复测了同一个三色场景、选项分支和手动存档
 | Stable 3.0 | [扩展设置](../../channels/stable/skills/letsgal-authoring/references/extensions.md#设置存档与资源) · [限定恢复](../../channels/stable/skills/letsgal-authoring/references/collaboration-git.md#限定恢复与读回) · [文件会话](../../channels/stable/skills/letsgal-authoring/references/mcp-workflow.md#外部编辑与无-mcp-回退) |
 | Beta 2.9／2.8 | [扩展设置](../../channels/beta/skills/letsgal-authoring/references/extensions.md#设置存档与资源) · [限定恢复](../../channels/beta/skills/letsgal-authoring/references/collaboration-git.md#限定恢复与读回) · [文件会话](../../channels/beta/skills/letsgal-authoring/references/mcp-workflow.md#外部编辑与无-mcp-回退) |
 
+## 中断后怎样接着做
+
+例如 AI 在“给两条路线各加一句旁白”时断开了。重新打开同一个工程，先让它核对已经保存的内容。把上次目标、确认过的改动和后来手改的地方一起给它。
+
+> 先只读核对路口练习。上次要给石桥和花园各补一句，石桥可能已经写入。花园结尾是我后来手改的。请告诉我哪些已完成、还缺什么、哪里需要我决定，先别补写。
+
+假如石桥已有新句、花园只缺旁白，下一次就只指定花园的插入位置，要求保留手改的结尾。读回两路各一次，确认没有重复台词和奖励。若同一句被双方改过，先看两份差异再决定怎样合并。
+
+## 用录屏和声音定位问题
+
+让画面先停在动作发生前，录到动作结束并稳定后。保留能区分前后的线索，例如角色位置、变量显示或曲名。提供分享范围内的片段，避开账号、通知和无关作品。需要判断杂音时先确认录屏本身有游戏声。
+
+> 读档前是黑白，读档后看起来有颜色。请只看这段录屏，告诉我从哪一刻开始变化、稳定后是否仍有颜色，分开说明能看到的内容与需要到工程里核实的状态。
+
+只有截图时可以查遮挡、位置和那一帧的颜色。要判断闪烁和淡出还需前后画面，要判断换曲或口型还需同步的声音。AI 工具如果读不了媒体，可提供关键帧、时间点和听见的现象。看见颜色变化还不能确定原因，可对照[黑白读档复测](#studio-350-的黑白读档复测)。
+
 ## 反馈问题要准备什么
 
 提供 Skill 修订、Agent、Studio 完整版本与热修复标识、具体工具、最小输入、预期与实际结果，以及恢复状态。先核版本、权限和输入；符合目标接口支持范围仍出现差异时，整理可复现的步骤。

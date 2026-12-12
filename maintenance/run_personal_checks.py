@@ -83,13 +83,15 @@ def run(scratch,browser_path=None,contracts_only=False):
                 browser=pw.chromium.launch(**options);ctx=browser.new_context(viewport={'width':1440,'height':1000});p=ctx.new_page();errors=[];requests=[]
                 p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:requests.append(r.url) if r.url.startswith(('http:','https:')) and not r.url.startswith(server.origin+'/') else None)
                 p.goto(server.origin+server.entry);expect(p.locator('#module-grid .module-card')).to_have_count(3)
-                check('three-modules-not-flat-spaces',p.locator('#module-directory').is_hidden() and p.locator('.module-card h2').all_text_contents()==['主体','Skill Wiki','个性化'])
+                check('three-modules-not-flat-spaces',p.locator('#module-directory').is_hidden() and p.locator('.module-card h2').all_text_contents()==['引擎创作','插件指南','个性化'])
+                check('module-identities-preserved',p.locator('#module-grid .module-card').evaluate_all(
+                    "a=>a.map(n=>[n.dataset.module,n.hash])")==[[k,"#module/"+k] for k in ("main","skills","personal")])
                 check('no-duplicate-top-package-management',p.locator('.top-actions a[href="#packages"]').count()==0)
                 check('history-initial-disabled',p.locator('#nav-back').is_disabled() and p.locator('#nav-forward').is_disabled())
                 p.screenshot(path=str(scratch/'home.png'),full_page=True)
                 p.locator('[data-module="main"]').click();p.locator('[data-space-key="core"]').click();p.locator('#rail-chapters a[href="#wiki03"]').click();expect(p.locator('#wiki03')).to_be_visible()
                 p.locator('#nav-back').click();expect(p.locator('#space-title')).to_have_text('引擎创作指南')
-                p.locator('#nav-back').click();expect(p.locator('#module-title')).to_have_text('主体')
+                p.locator('#nav-back').click();expect(p.locator('#module-title')).to_have_text('引擎创作')
                 p.locator('#nav-forward').click();expect(p.locator('#space-title')).to_have_text('引擎创作指南')
                 check('history-follows-actual-routes',p.locator('#nav-forward').is_enabled())
                 p.locator('#space-switcher').select_option('module/personal');expect(p.locator('#module-title')).to_have_text('个性化');check('new-route-discards-forward-branch',p.locator('#nav-forward').is_disabled())

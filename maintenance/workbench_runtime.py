@@ -113,6 +113,15 @@ def validate_navigation(value, documents):
             if not isinstance(entry,str) or entry not in ids or entry in seen:raise ValueError('Missing or repeated navigation document')
             seen.add(entry)
 
+def audience_fields(doc):
+    """Audience affects reading only. Preserve the original shape for legacy documents."""
+    if 'audience' not in doc:
+        return {}
+    if doc['audience'] not in ('creator', 'shared', 'ai'):
+        raise ValueError('Invalid Wiki audience')
+    return {'audience': doc['audience']}
+
+
 def validate_library(value, meta):
     if not isinstance(value,dict) or value.get('schema')!=1 or value.get('kind')!='letsgal-wiki-library' or not isinstance(value.get('items'),list) or len(value['items'])!=1:
         raise ValueError('A package must provide exactly one Wiki item')
@@ -129,6 +138,7 @@ def validate_library(value, meta):
         if not isinstance(doc,dict) or not isinstance(doc.get('id'),str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,60}',doc['id']) or doc['id'] in seen:
             raise ValueError('Invalid/duplicate document ID')
         seen.add(doc['id'])
+        audience_fields(doc)
         if not isinstance(doc.get('title'),str) or not 0<len(doc['title'])<=200 or not isinstance(doc.get('html'),str) or len(doc['html'])>1000000:
             raise ValueError('Invalid Wiki document')
     validate_navigation(item.get('navigation'),docs)

@@ -41,6 +41,18 @@
 
 callFragment 指向同章已存在片段，结束返回；当前契约在转换期最多静态展开 30 层，循环按实际调度设计。旧检查器的 main／环／深度提示用于复核；保留已有合法引用。If 语义见[剧情](story-and-voice.md#剧情变量与流程)。
 
+## 局部修改与读回差异
+
+对已有的同范围 JSON 快照，从 Skill 根运行下例。取目标章、片段或单块的完整对象，统一分页和范围。排除响应信封里的请求号与 revision，另核工程、对象 ID 与基线 revision。仅用已有授权范围内的本地样本，不为对比导出整部作品。
+
+```text
+python -B scripts/check_edit.py before.json readback.json --plan expected.json --text /fragments/0/blocks/0/content/0/text
+```
+
+- `--plan` 指定事先确认的完整预期结果。只给计划可查一般改动。逐项区分已落地、未落地、与预期不同、计划外变化。计划错误仍可能一致，先核授权与合理性。
+- `--text` 可重复，每项只允许已有 `type=text` 的单个文字字段。片段从 `/blocks` 开始，单块从 `/content` 开始。两种参数同时给时，计划和读回都必须限于这些字段。仅指定文字路径时只能证明范围，另审措辞。
+- 退出 0 表示符合计划或限定范围，1 表示需复核（含空差异、漏改或其他字段变化），2 表示输入无效。报告仅列数量和最多 32 个路径示例。数组长度变化整体比较，不能据旧序号自动合并。仍需实际读回、[处理冲突](mcp-workflow.md#冲突与未知结果)及按影响[验收](verification.md)。
+
 ## check_project.py 的实际覆盖
 
 只读检查 JSON、有限布局／索引／ID／本章引用、conditions 与 setver／varOps 操作数，以及 2.9 配对、分支字段、else 顺序和演出跨界；接受合法旧格式和未知字段。

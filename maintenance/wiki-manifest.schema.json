@@ -72,6 +72,10 @@
             "minLength": 1,
             "maxLength": 200
           },
+          "audience": {
+            "enum": ["creator", "shared", "ai"],
+            "description": "Optional reader group. Never grants AI activation or access."
+          },
           "path": {
             "type": "string",
             "description": "A relative Markdown file inside the manifest directory, checked by the generator."

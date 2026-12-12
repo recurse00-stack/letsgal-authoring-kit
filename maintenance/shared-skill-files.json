@@ -16,7 +16,9 @@
     "templates/LETSGAL.example.md",
     "templates/PLUGIN-SKILL.example.md",
     "templates/TEMP-CLEANUP.example.md",
-    "references/package-management.md"
+    "references/package-management.md",
+    "references/verification.md",
+    "scripts/check_edit.py"
   ],
   "rule": "Only these unchanged common files sync from stable to beta after explicit comparison. All other channel files and channel revisions are maintained independently. A beta-only update must preserve the complete stable tree byte for byte."
 }
