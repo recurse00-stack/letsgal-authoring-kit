@@ -18,7 +18,16 @@
     "templates/TEMP-CLEANUP.example.md",
     "references/package-management.md",
     "references/verification.md",
-    "scripts/check_edit.py"
+    "scripts/check_edit.py",
+    "references/preview-review.md",
+    "scripts/capture_preview.py",
+    "scripts/preview_media.py",
+    "scripts/win_video.py",
+    "scripts/edit_guard.py",
+    "scripts/review_compare.py",
+    "scripts/kit_probe.py",
+    "references/local-work.md",
+    "scripts/studio_stdio.py"
   ],
   "rule": "Only these unchanged common files sync from stable to beta after explicit comparison. All other channel files and channel revisions are maintained independently. A beta-only update must preserve the complete stable tree byte for byte."
 }

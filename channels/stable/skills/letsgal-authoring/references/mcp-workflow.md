@@ -6,9 +6,9 @@
 
 首次用 `studio_get_status` 核[目标版本与身份](version-compatibility.md#低频静默开工检查)、project.id、权限／工具组、保存、输入和协作状态。复用有效的服务 instructions、quickstart 与当前 schema。缺 quickstart 时读对应资源，资源不可用再用 `studio_get_reference(topic="quickstart")`。
 
-多窗口记录“当前端点 → project.id”对应关系。切换工程、重连、冲突、等待确认或长操作后刷新相关状态，再决定写入；以读取确认归属。revision 使用宿主返回的不透明值。
+多窗口优先复用目标窗口，或从空窗口、菜单「新建窗口」进入已授权的可信工程。新开失败就保留原窗口，不自动切换。记下目标窗口的专属地址与 project.id，核对匹配再操作。切换工程、重连、冲突、等待确认或长操作后刷新相关状态，再决定写入；以读取确认归属。revision 使用宿主返回的不透明值。
 
-3.0 的 `studio_open_project` 只打开已有工程：先 list_recent 定位，open 接受真实目录或确切近期名称。它在当前窗口保存并关闭原工程，断开该窗口其他 MCP 连接，本连接保留权限；不等于另开窗口，也不能新建工程。任务或个人偏好要求保留原窗口时，使用目标已有窗口或获准的新窗口初始化入口。专属工程地址不能切离该工程，目标已在别的窗口也返回 PROJECT_MISMATCH 及应使用的地址；改用返回地址后重新查 status／权限／工程 ID，不沿用旧 ID 或 revision。已经打开同一工程时 alreadyOpen 为幂等结果。
+3.5／3.0 的 `studio_open_project` 只打开已有工程。先用 list_recent 定位，open 接受真实目录或确切近期名称。open 会在当前窗口保存并关闭原工程，断开该窗口其他 MCP 连接，本连接保留权限。即使免确认也须明确获准本次切换，不能用它代替新建窗口或新建工程。专属工程地址不能切离该工程，目标已在别的窗口也返回 PROJECT_MISMATCH 及应使用的地址；改用返回地址后重新查 status／权限／工程 ID，不沿用旧 ID 或 revision。已经打开同一工程时 alreadyOpen 为幂等结果。
 
 工具缺席或调用掉线时进入[连接恢复](troubleshooting.md#工具消失或断连)，验证成功即继续。尚未配置时可推荐官方接入；任务包含接入才从目标窗口取得实际地址并合并客户端配置，令牌保留在客户端安全配置中。
 
@@ -58,7 +58,7 @@
 | BUSY／USER_TYPING／RATE_LIMITED | 按提示有限等待；持续失败保留草稿并报告 |
 | 超时／断线，写入结果不明 | 读回目标或 `history_get(view="agent-ops")`；已落地就继续，可重试的同一请求沿用 opId |
 | PROJECT_MISMATCH | 刷新工程身份及缓存，只写委托内的目标 |
-| SESSION_PENDING_APPROVAL | 等连接批准；具体写入再按操作确认处理 |
+| SESSION_PENDING_APPROVAL | 仅查 status 可能不弹窗。核定目标地址后，用本次获准的最小读取触发一次申请，等批准再核工程 ID。拒绝即停，具体写入另按操作确认处理 |
 | 工具缺席／掉线 | 执行[有限恢复](troubleshooting.md#工具消失或断连) |
 | 撤销／删除 INTERNAL、EPERM、EBUSY | 读回部分完成结果，按[精确清理](asset-cleanup.md#撤销删除失败与文件占用)处理剩余项 |
 | READ_ONLY_SESSION／LICENSE_REQUIRED／HISTORY_DISABLED | 说明所需权限或恢复条件，继续可用读取／草稿 |

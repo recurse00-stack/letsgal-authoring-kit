@@ -17,6 +17,7 @@ Add-Type -AssemblyName System.Windows.Forms
 . (Join-Path $PSScriptRoot 'Import.Paths.ps1')
 . (Join-Path $PSScriptRoot 'Import.Preflight.ps1')
 . (Join-Path $PSScriptRoot 'Risk.Notice.ps1')
+. (Join-Path $PSScriptRoot 'Install.Desktop.ps1')
 $script:job = $null
 $script:destination = $null
 $script:lastAction = $null
@@ -156,6 +157,10 @@ function Start-ImportAction([string]$Action, [bool]$Replace = $false) {
     $command = '[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false); & ' + (Quote-PS (Join-Path $PSScriptRoot 'Install.ps1'))
     foreach ($key in $arguments.Keys) { if ($arguments[$key]) { $command += ' -' + $key + ' ' + (Quote-PS $arguments[$key]) } }
     $command += ' -NonInteractive'
+    if ($Action -eq 'Install' -and $script:ui.AddDesktop.Visibility -eq 'Visible') {
+        if ($script:ui.AddDesktop.IsChecked) { $command += ' -DesktopShortcut' }
+        else { $command += ' -NoDesktopShortcut' }
+    }
     if ($Replace) { $command += ' -ReplaceModified' }
     # Preserve the backend's exit 2 for a failed read-only check under -EncodedCommand.
     $command += '; exit $LASTEXITCODE'
@@ -222,10 +227,13 @@ function Complete-ImportAction {
         $script:ui.BackupButton.Visibility = 'Visible'
         Set-OperationStatus '发现已有改动 · 请核对并备份后继续' 'warning'
     } elseif ($exitCode -eq 0 -and $result -and $result.action -in @('installed','already_current','check')) {
-        $title = switch ($result.action) { 'installed' { '导入完成' }; 'already_current' { '已经是此包版本' }; 'check' { if ($result.matches_bundle) { '安装文件校验通过' } else { '安装文件完整，但与本包内容不同' } } }
+        $title = switch ($result.action) { 'installed' { '导入完成' }; 'already_current' { '已经是此包版本' }; 'check' { if ($result.matches_bundle) { '安装文件校验通过' } else { '安装文件完整，与所选通道或版本不同' } } }
         $body = '下一步：建议先停用其他功能重叠的 LetsGal／引擎创作类 Skill，保留原文件与特调，避免调度冲突和额外上下文开销。安装器不会自动停用或删除其他技能。然后打开 Agent 新会话，粘贴验证提示词并核对实际加载路径。'
         if ($result.action -eq 'check' -and $result.PSObject.Properties['bundle_version']) { $body = '已装 ' + (Format-ReleaseLabel $result.installed_version $result.installed_revision) + '，本包 ' + (Format-ReleaseLabel $result.bundle_version $result.bundle_revision) + '。' + $(if ($result.matches_bundle) { '文件与本包一致。' } else { '安装文件完整，但与本包不同；请核对通道、版本和修订后决定是否替换。' }) + "`n" + $body }
         if ($result.PSObject.Properties['backup'] -and $result.backup) { $body += "`n旧技能完整备份：" + $result.backup }
+        if ($result.PSObject.Properties['desktop_shortcut'] -and $result.desktop_shortcut -in @('created','current')) {
+            $body = "从桌面打开「LetsGal 创作工作台」。" + [Environment]::NewLine + $body
+        }
         Show-ImportResult $title $body $true
         $script:prompt = "使用 letsgal-authoring。只读检查：核对实际读取的技能路径是否为 $($job.Target)，metadata.channel 是否为 $($result.channel)，并与目标工程的实际 Studio 通道核对；不匹配时说明需切换安装，先不写工程。读取个人偏好 $($result.profile) 和工程 LETSGAL.md（不存在就明确说不存在）；插件 Skill 位于 $($result.plugins)，只按当前项目的插件 ID 和实际版本定位相关资料，不默认全部启用。说明本次改动可用的保护方式和相关官方资料。不要修改文件或启动引擎。"
         $script:ui.CopyButton.Visibility = 'Visible'
@@ -277,10 +285,23 @@ try {
     try { $script:window = [Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Close() }
     $script:window.Height = [Math]::Min(805, [Windows.SystemParameters]::WorkArea.Height - 32)
     foreach ($node in $xaml.SelectNodes('//*[@Name]')) { $script:ui[$node.Name] = $script:window.FindName($node.Name) }
+    if ($InitialAction -ne 'Install' -or -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'Runtime\pythonw.exe') -PathType Leaf)) {
+        $script:ui.AddDesktop.Visibility = 'Collapsed'
+    }
+    $script:ui.AddDesktop.IsChecked = $saved.DesktopShortcut -ne 'no'
+    try {
+        $art = Read-AuthoringIcon $PSScriptRoot
+        $stream = [IO.MemoryStream]::new($art.Bytes,$false)
+        try {
+            $decoder = [Windows.Media.Imaging.IconBitmapDecoder]::new($stream,[Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat,[Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
+            $script:ui.BrandIcon.Source = $decoder.Frames[$decoder.Frames.Count - 1]
+            $script:window.Icon = $script:ui.BrandIcon.Source
+        } finally { $stream.Dispose() }
+    } catch { $script:ui.BrandIcon.Visibility = 'Collapsed' }
     $script:ui.RiskSummary.Text = $notice.Summary
     $script:ui.RiskLegal.Text = $notice.Legal
     $script:ui.RiskDetails.Text = $notice.Text
-    foreach ($choice in @(@('','请选择目标工程的引擎通道'),@('stable','正式版 · Studio 3.0 MCP 工作流'),@('beta','Beta · 官方 MCP 优先'))) {
+    foreach ($choice in @(@('','请选择目标工程的引擎通道'),@('stable','正式版 · Studio 3.5，兼容 3.0'),@('beta','Beta · Studio 2.9，兼容 2.8'))) {
         $item = New-Object Windows.Controls.ComboBoxItem
         $item.Tag = $choice[0]; $item.Content = $choice[1]
         [void]$script:ui.ChannelBox.Items.Add($item)

@@ -33,9 +33,22 @@ def snapshot(root):
 
 def user_snapshot(root):
     # Keep the contract narrow. Ignore only installer output, verified generated files and new recovery trees.
-    generated={'MANUAL.base.html','MANUAL.html','document-links.json','Open-Workbench.cmd',
+    generated={'MANUAL.base.html','MANUAL.html','document-links.json','Open-Workbench.cmd','page-cache.json','portable.py',
                'workbench_runtime.py','workbench_packages.py','workbench_server.py','workbench_personal.py','workbench_mounts.py'}
+    from workbench_install import IMMUTABLE
+    generated.update(IMMUTABLE)
+    protected={'workbench/current/'+n for n in IMMUTABLE | {'MANUAL.public.html','edition.json'}}
+    from workbench_tools import PROBE_FILES
+    protected.update('workbench/current/probe/'+name for name in PROBE_FILES)
+    receipt=root/'workbench/current/edition.json'
+    if receipt.exists():
+        for filename,digest in json.loads(receipt.read_bytes()).get('documents',{}).items():
+            target=receipt.parent/'documents'/filename
+            assert len(target.stem)==24 and target.suffix=='.txt' and target.parent==receipt.parent/'documents'
+            assert hashlib.sha256(target.read_bytes()).hexdigest()==digest
+            protected.add('workbench/current/documents/'+filename)
     def derived(name):
+        if name=='Open-Workbench.cmd' or name in protected:return True
         return name=='installer-state.json' or name in {'workbench/'+f for f in generated} or (
             name.startswith('workbench/documents/') and len(Path(name).stem)==24 and Path(name).suffix=='.txt')
     return {name:sha for name,sha in snapshot(root).items() if not derived(name) and not name.startswith('backups/')}
@@ -110,7 +123,13 @@ for shell in filter(None,[shutil.which('powershell.exe'),shutil.which('pwsh.exe'
     code,result=run(old_home)
     record(label+' real version upgrade succeeds with complete old backup',code==0 and json.loads((old_target/'.install-receipt.json').read_text('utf-8'))['version']==version and json.loads((old_target/'.install-receipt.json').read_bytes())['revision']==revision and snapshot(Path(result['backup']))==old_skill)
     record(label+' upgrade preserves previous generated pages and updates current view',verify_rebuild(old_area,original))
-    record(label+' upgrade preserves legacy preferences and all plugin files',user_snapshot(old_area)==old_user and Path(result['profile'])==legacy)
+    # An upgrade from a source-only install adds the pinned portable runtime.
+    # Require the complete set by digest, preserving all pre-existing bytes.
+    expected_user=old_user.copy()
+    from workbench_runtime import runtime_files
+    for name,content in runtime_files(bundle).items():
+        expected_user.setdefault('workbench/Runtime-31411-a1/'+name,hashlib.sha256(content).hexdigest())
+    record(label+' upgrade preserves legacy preferences and all plugin files',user_snapshot(old_area)==expected_user and Path(result['profile'])==legacy)
     record(label+' upgrade cannot shadow legacy preferences with blank defaults',not (old_area/'preferences/user.md').exists() and (old_area/'preferences').is_dir())
 
     canonical=old_area/'preferences/user.md'; canonical.write_bytes(b'New preferences with a deliberate conflict.\n')

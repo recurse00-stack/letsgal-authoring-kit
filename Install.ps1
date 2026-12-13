@@ -5,11 +5,14 @@ param(
     [ValidateSet('Codex','Claude','Cursor','Copilot','DSH','Manual')][string]$Harness,
     [ValidateSet('User','Project')][string]$Scope,
     [ValidateSet('stable','beta')][string]$Channel,
+    [string]$StudioVersion,
     [string]$ProjectPath,
     [string]$SkillsDirectory,
     [string]$DshHome,
     [string]$UserHome = [Environment]::GetFolderPath('UserProfile'),
     [switch]$NonInteractive,
+    [switch]$DesktopShortcut,
+    [switch]$NoDesktopShortcut,
     [switch]$ReplaceModified
 )
 $ErrorActionPreference = 'Stop'
@@ -23,7 +26,17 @@ $completionWarnings = New-Object 'System.Collections.Generic.List[string]'
 . (Join-Path $PSScriptRoot 'Import.Paths.ps1')
 . (Join-Path $PSScriptRoot 'Import.Preflight.ps1')
 . (Join-Path $PSScriptRoot 'Risk.Notice.ps1')
+. (Join-Path $PSScriptRoot 'Install.Desktop.ps1')
 . (Join-Path $PSScriptRoot 'Install.Workbench.ps1')
+$script:shortcutResult = 'not_requested'
+function Save-InstallerSettings {
+    $values = @{Harness=$Harness;Scope=$Scope;Channel=$preview.Channel;ProjectPath=$ProjectPath;SkillsDirectory=$SkillsDirectory;DshHome=$DshHome}
+    # Preserve old settings byte for byte when the enabled default is unchanged.
+    if ($fullKit -and (-not $wantShortcut -or $previous.DesktopShortcut)) {
+        $values.DesktopShortcut = if ($wantShortcut) { 'yes' } else { 'no' }
+    }
+    Write-CompletionRecord $stateFile $values -Replace
+}
 function Ensure-Directory([string]$Path) {
     Assert-OrdinaryPath $Path
     [void][IO.Directory]::CreateDirectory($Path)
@@ -87,7 +100,24 @@ function Write-Json([string]$Path, $Value, [switch]$Replace) {
     }
 }
 function Write-CompletionRecord([string]$Path, $Value, [switch]$Replace) {
-    try { Write-Json $Path $Value -Replace:$Replace }
+    try {
+        if ($Replace -and (Test-Path -LiteralPath $Path -PathType Leaf -ErrorAction Stop)) {
+            Assert-OptionalFile $Path
+            $saved = [IO.File]::ReadAllText($Path) | ConvertFrom-Json -ErrorAction Stop
+            if ($saved -isnot [pscustomobject]) { throw 'Unknown installer settings format.' }
+            $same = $true
+            foreach ($name in $Value.Keys) {
+                $field = $saved.PSObject.Properties[$name]
+                if ($null -eq $field -or [string]$field.Value -cne [string]$Value[$name]) { $same = $false }
+            }
+            # Keep formatting, byte order mark and additional local fields when choices have not changed.
+            if ($same) { return }
+            foreach ($field in $saved.PSObject.Properties) {
+                if (-not $Value.ContainsKey($field.Name)) { $Value[$field.Name] = $field.Value }
+            }
+        }
+        Write-Json $Path $Value -Replace:$Replace
+    }
     catch {
         $message = "技能文件操作已完成，但未能保存安装器选项或日志：$Path。原记录保留；下次请重新核对所选位置。原因：$($_.Exception.Message)"
         $completionWarnings.Add($message)
@@ -104,7 +134,13 @@ function Confirm-Replacement([string]$Reason) {
     }
 }
 
+$previousConsoleEncoding = $null
 try {
+    # Headless hosts may inherit a legacy code page. Keep redirected JSON and paths intact.
+    if ($NonInteractive -and [Console]::IsOutputRedirected -and [Console]::OutputEncoding.CodePage -ne 65001) {
+        $previousConsoleEncoding = [Console]::OutputEncoding
+        [Console]::OutputEncoding = $Utf8
+    }
     $notice = Get-RiskNotice
     Write-Host ('使用前请阅读 [' + $notice.Version + ']：' + $notice.Summary) -ForegroundColor Yellow
     Write-Host $notice.Legal
@@ -124,6 +160,9 @@ try {
     Assert-OptionalFile $profileFile
     Assert-OptionalFile $stateFile
     $previous = Read-InstallerChoices $stateFile
+    if ($DesktopShortcut -and $NoDesktopShortcut) { throw '请只选择一种桌面快捷方式选项。' }
+    $fullKit = Test-Path -LiteralPath (Join-Path $PSScriptRoot 'Runtime\pythonw.exe') -PathType Leaf
+    $wantShortcut = $fullKit -and -not $NoDesktopShortcut -and ($DesktopShortcut -or $previous.DesktopShortcut -ne 'no')
     $index = Read-Json (Join-Path $PSScriptRoot 'bundle.json')
     if ($index.schema -eq 2 -and -not $Channel) {
         if ($NonInteractive) { throw 'Channel is required: use -Channel stable or -Channel beta. No files changed.' }
@@ -186,6 +225,28 @@ try {
     $backupRoot = $preview.BackupRoot
     $manifest = $preview.Manifest
     $expected = $preview.Expected
+    # Explicit first-use version gate, before locks, backups or user-area creation.
+    if ($Action -eq 'Install' -and $PSBoundParameters.ContainsKey('StudioVersion')) {
+        if ([string]::IsNullOrWhiteSpace($StudioVersion) -or $StudioVersion -notmatch '^[0-9][a-zA-Z0-9.+-]{0,79}$') {
+            throw 'STUDIO_IDENTITY_REQUIRED  请核对 Studio 完整版本，未安装。'
+        }
+        $verifyPython = Join-Path $PSScriptRoot 'Runtime\python.exe'
+        if (-not (Test-Path -LiteralPath $verifyPython -PathType Leaf)) {
+            $verifyPython = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+        }
+        $inspector = Join-Path $source 'scripts\inspect_version.py'
+        Assert-OrdinaryPath $inspector
+        $report = & $verifyPython -I -B -X utf8 $inspector --studio-version $StudioVersion --gate
+        $inspectExit = $LASTEXITCODE
+        if ($inspectExit -eq 2) {
+            throw 'STUDIO_CHANNEL_MISMATCH  请核对实际版本与所选通道，必要时更换安装包。未安装。'
+        }
+        if ($inspectExit -ne 0) { throw 'STUDIO_CHECK_FAILED  版本检查未能完成。未安装。' }
+        $decision = ($report -join "`n") | ConvertFrom-Json
+        if ($decision.operation_gate.state -ne 'matched' -or $decision.skill_channel -ne $preview.Channel) {
+            throw 'STUDIO_CHANNEL_MISMATCH  版本或通道不匹配。未安装。'
+        }
+    }
     if ($Action -ne 'Check') {
         Ensure-Directory $backupRoot
         $lockPath = Join-Path $backupRoot 'installer.lock'
@@ -233,11 +294,24 @@ try {
         exit 0
     }
     if ($installed -and (-not $managed -or -not $clean)) { Confirm-Replacement "The existing skill has local edits or is unmanaged: $target" }
+    if ($managed -and $preview.InstalledChannel -eq $preview.Channel -and $preview.InstalledVersion -match '^\d+\.\d+\.\d+$' -and $preview.BundleVersion -match '^\d+\.\d+\.\d+$') {
+        if ([version]$preview.InstalledVersion -gt [version]$preview.BundleVersion) { throw '已保留较新的同通道 Skill。需要回退时请先核对备份并使用单独的测试目录。' }
+        if ($preview.InstalledVersion -eq $preview.BundleVersion -and $preview.BundleRevision -match '^(.*-)preview\.(\d+)$') {
+            $family = $Matches[1]
+            $build = [int]$Matches[2]
+            if ($preview.InstalledRevision -match ('^' + [regex]::Escape($family) + 'preview\.(\d+)$')) {
+                if ([int]$Matches[1] -gt $build) { throw '已保留较新的同通道修订。' }
+            } elseif ($preview.InstalledRevision -notmatch '^(\d{8})-.*preview\.\d+$' -or
+                    $family -notmatch '^\d{8}-' -or [string]$preview.InstalledRevision.Substring(0,8) -ge $family.Substring(0,8)) {
+                throw '已保留同版本的正式版或无法确认先后顺序的修订。'
+            }
+        }
+    }
     if ($preview.Status -eq 'current') {
         Initialize-UserArea $homeRoot
         Update-LocalWorkbench $PSScriptRoot $profileRoot
-        Write-CompletionRecord $stateFile @{Harness=$Harness;Scope=$Scope;Channel=$preview.Channel;ProjectPath=$ProjectPath;SkillsDirectory=$SkillsDirectory;DshHome=$DshHome} -Replace
-        @{action='already_current';channel=$preview.Channel;version=$manifest.version;target=$target;profile=$profileFile;plugins=$pluginsRoot;ai_loaded='not_tested';risk_notice=$noticeRecord;completion_warnings=@($completionWarnings.ToArray())} | ConvertTo-Json -Compress
+        Save-InstallerSettings
+        @{action='already_current';channel=$preview.Channel;version=$manifest.version;target=$target;profile=$profileFile;plugins=$pluginsRoot;ai_loaded='not_tested';desktop_shortcut=$script:shortcutResult;risk_notice=$noticeRecord;completion_warnings=@($completionWarnings.ToArray())} | ConvertTo-Json -Compress
         exit 0
     }
     if (-not $NonInteractive -and (Read-Host '以上位置正确吗？回车安装，输入 N 取消') -match '^[Nn]') { throw 'Cancelled.' }
@@ -275,11 +349,11 @@ try {
         if ($backup -and (Test-Path -LiteralPath $backup) -and -not (Test-Path -LiteralPath $target)) { [IO.Directory]::Move($backup, $target) }
         throw
     }
-    Write-CompletionRecord $stateFile @{Harness=$Harness;Scope=$Scope;Channel=$preview.Channel;ProjectPath=$ProjectPath;SkillsDirectory=$SkillsDirectory;DshHome=$DshHome} -Replace
+    Save-InstallerSettings
     Write-CompletionRecord (Join-Path $backupRoot ($stamp + '-install.json')) @{target=$target;previous=$backup;version=$manifest.version;channel=$preview.Channel;profile_preserved=$profileFile;plugins_preserved=$pluginsRoot;risk_notice=$noticeRecord}
     Update-LocalWorkbench $PSScriptRoot $profileRoot
     Write-Host '文件安装并校验完成。若同一外部 AI 已装其他同类创作 Skill，可在该 AI 中选择本次使用的版本并保留特调。打开新的 AI 会话，按 README 核对技能实际来源。' -ForegroundColor Green
-    @{action='installed';version=$manifest.version;channel=$preview.Channel;target=$target;backup=$backup;profile=$profileFile;plugins=$pluginsRoot;ai_loaded='not_tested';risk_notice=$noticeRecord;completion_warnings=@($completionWarnings.ToArray())} | ConvertTo-Json -Compress
+    @{action='installed';version=$manifest.version;channel=$preview.Channel;target=$target;backup=$backup;profile=$profileFile;plugins=$pluginsRoot;ai_loaded='not_tested';desktop_shortcut=$script:shortcutResult;risk_notice=$noticeRecord;completion_warnings=@($completionWarnings.ToArray())} | ConvertTo-Json -Compress
     exit 0
 } catch {
     Write-Host ("安装器停止：" + $_.Exception.Message) -ForegroundColor Red
@@ -287,4 +361,5 @@ try {
     exit 1
 } finally {
     if ($operationLock) { $operationLock.Dispose() }
+    if ($null -ne $previousConsoleEncoding) { [Console]::OutputEncoding = $previousConsoleEncoding }
 }

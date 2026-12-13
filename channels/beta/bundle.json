@@ -2,13 +2,13 @@
   "schema": 1,
   "owner": "letsgal-authoring-kit",
   "skill": "letsgal-authoring",
-  "version": "2.9.3",
+  "version": "2.9.4",
   "channel": "beta",
   "profile_schema": 1,
   "files": [
     {
       "path": "agents/openai.yaml",
-      "sha256": "9b82a16c1407a7ffacd70046a928b8ab2c535a3f916a947f216433dae5b3f408"
+      "sha256": "bbf66ec06a5c12a0e1ff263b57a968d178576111e2a9ff65eb578323ec0fca13"
     },
     {
       "path": "examples/选择练习.json",
@@ -55,8 +55,12 @@
       "sha256": "3b4b1073f6824530a6da4533cc38ebe3ac1ee9f62c7906319d29aaca5b55d5f8"
     },
     {
+      "path": "references/local-work.md",
+      "sha256": "f723d56b0f3624bdde8ab937a39cfc3bf2afecef31689fae5c2ba9f0cdff5e37"
+    },
+    {
       "path": "references/mcp-workflow.md",
-      "sha256": "c0c4f77481007bf986e93fa3db3dc157ab4dd71f07bcb099463a91d54cc6e40a"
+      "sha256": "59dd2eba3e6b2dc7eaadd2f4f66d2facfc64df92ac911cbd26999da1fb4e5f87"
     },
     {
       "path": "references/package-management.md",
@@ -64,7 +68,7 @@
     },
     {
       "path": "references/performance.md",
-      "sha256": "f8964d72736ca9ffcfa34898ed310eab1985e25e4b541ab94769e267ffe57b04"
+      "sha256": "5209973ca78735daa857170ffa83846e97dd8380348a3e4f056a5de70dbed968"
     },
     {
       "path": "references/plugin-skill-authoring.md",
@@ -76,7 +80,11 @@
     },
     {
       "path": "references/preview-and-build.md",
-      "sha256": "e4445de02e03ff7750287e2d1034565bca712a9c35937ad9cf52819aee9f155b"
+      "sha256": "7a47a828074165f466b57f2b38a6a7dab4cb673f9f196275782e249b2f6fce7c"
+    },
+    {
+      "path": "references/preview-review.md",
+      "sha256": "cb6935e0ee23fef7a3484906d231da572e68d48d5f0e2792db44f38e1475f556"
     },
     {
       "path": "references/production.md",
@@ -100,7 +108,7 @@
     },
     {
       "path": "references/story-and-voice.md",
-      "sha256": "d63caff958f732456d5f71c132a3c7d380a7d034c5ee35491b6c0eae2ebd1430"
+      "sha256": "0faa730ed260be7caaefcb3ccdad46fb22da36cea577878e36083670e0ace47a"
     },
     {
       "path": "references/studio-editor-ui.md",
@@ -108,7 +116,7 @@
     },
     {
       "path": "references/troubleshooting.md",
-      "sha256": "fba31fe3e64f5415e866c53fb648bc05d9528c4b54c0ddeca34438a581b70504"
+      "sha256": "c9ff0d24574338e70c23e2469760e311862b9695e5c4081e2871a56533900059"
     },
     {
       "path": "references/ui-and-data.md",
@@ -116,11 +124,15 @@
     },
     {
       "path": "references/verification.md",
-      "sha256": "093997f5dd334897b2940e560f0c7ed280572ed05e02caef3ceb5979945f5d75"
+      "sha256": "f315d4e6f50c537114d7334baa49fac91b5b948e0ea00582d83f79597cd03d92"
     },
     {
       "path": "references/version-compatibility.md",
-      "sha256": "84b34a7188ec8e16beb237dfe34fa9ad2ec844780b8a30a939f390c4fd6d854a"
+      "sha256": "21f82105f2893b5756f81c6db3cbe328aef1a745e771ec2d84d9164460d5a9d9"
+    },
+    {
+      "path": "scripts/capture_preview.py",
+      "sha256": "47906b69b33c1622a0e4cf59d214e219fbbb571271a6c639d4db2a68c3c93c79"
     },
     {
       "path": "scripts/check_edit.py",
@@ -131,12 +143,36 @@
       "sha256": "a5ee144c931a1f1b4f48add53081eaa319514c7bccc60f904b8e597e57af745b"
     },
     {
+      "path": "scripts/edit_guard.py",
+      "sha256": "0cc9bfd45d8a64c254b821c730bfd274376171c55ed1487525a1a96f77ddc4a0"
+    },
+    {
       "path": "scripts/inspect_version.py",
-      "sha256": "2faac5906e7fa62636be08c3c3aa8dfd787ef580932eee4eda45ea7349047a92"
+      "sha256": "0296623d08aa5e545ec68c585a4d946126d40f49f84c84eb54ba866c71d4281c"
+    },
+    {
+      "path": "scripts/kit_probe.py",
+      "sha256": "aef717f7c96665b5f354bc1c57c058f02fc1bc774659fc00d2c43e49856add12"
+    },
+    {
+      "path": "scripts/preview_media.py",
+      "sha256": "e9389ad205c7019d58dceb9e62fd15d9eebb0eee8f63f6dcd753b5ac210829ad"
+    },
+    {
+      "path": "scripts/review_compare.py",
+      "sha256": "2f8e24c6c119a2775d023f8776e8bb8fb4aaadc9356618f2f9c94b93e68cc63b"
+    },
+    {
+      "path": "scripts/studio_stdio.py",
+      "sha256": "3aa5b7e501ebc0faeadccf03cae79b64eb986512ba848a8cda514a78ecb65c81"
+    },
+    {
+      "path": "scripts/win_video.py",
+      "sha256": "3b9fbb7daeed72534ecc9db9ca4bdcdfac5c789a0bde3a810973473951b2b3d8"
     },
     {
       "path": "SKILL.md",
-      "sha256": "f1c49b79259d60bbca53793f47714b5116f4011339e178b08dc979317e9e67d3"
+      "sha256": "bed5177f05011a593d46923a2f7e1506b81423e971d1a5aecf2298d7538a673b"
     },
     {
       "path": "templates/LETSGAL.example.md",
@@ -151,5 +187,5 @@
       "sha256": "2541584dc3943ebec9ba3689b9d6c02a9066208de2195409be6e6601a35a2084"
     }
   ],
-  "revision": "20261212-authoring352"
+  "revision": "20261213-authoring353"
 }

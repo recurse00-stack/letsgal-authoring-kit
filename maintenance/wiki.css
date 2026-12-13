@@ -396,3 +396,9 @@ html{scroll-padding-top:calc(var(--topbar-height,73px) + 22px)}
   .article h3{font-size:12pt}
   .article table,.article code{font-size:9pt}
 }
+
+@media screen {
+  .copy-btn.copy-onboarding {display:block;margin:0 0 12px;padding:7px 15px;border:0;border-radius:8px;background:#3555c0;color:#fff;font-family:inherit;line-height:1.5;min-height:39px;font-size:14px;font-weight:600;cursor:pointer}
+  .copy-btn.copy-onboarding:hover {background:#253f9c}
+  .copy-btn.copy-onboarding:focus-visible {outline:3px solid #3350ac;outline-offset:3px}
+}

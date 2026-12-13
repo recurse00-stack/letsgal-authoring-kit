@@ -1,4 +1,4 @@
-/* Local examples only. No network, host action, clipboard read or draft storage. */
+/* Examples remain in memory. Local saving is explicit and includes only the goal. */
 (() => {
   'use strict';
   const tasks = [
@@ -45,10 +45,22 @@
   const preview=$('request-preview'), output=$('request-output');
   let active = 0, generation = 0, restore=null;
   const drafts = tasks.map(task=>({goal:task.goal,target:''}));
+  const review=$('review-mode');
   const buttons=tasks.map((task,i)=>{
     const tab=document.createElement('button');
     tab.type='button';tab.id='task-tab-'+i;tab.setAttribute('role','tab');
     tab.setAttribute('aria-controls','task-detail');tab.textContent=task.label;
+    const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.classList.add('glyph');
+    const path=document.createElementNS(icon.namespaceURI,'path');
+    path.setAttribute('d',[
+      'M14 5l5 5M4 20l5-1L21 7l-5-5L4 14zM13 20h8',
+      'M6 4v10a5 5 0 0 0 5 5h8m0 0-3-3m3 3-3 3M6 13c0-5 5-6 13-6m-3-3 3 3-3 3',
+      'M3 9h18v11H3zM3 9 2 5l18-3 1 4zM8 4l-2 4m8-5-2 4m6-4-2 3M10 12l5 2.5-5 2.5z',
+      'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',
+      'M4 3h13l4 4v14H3V3zM7 3v6h9V3M7 21v-8h10v8',
+      'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l4 2'
+    ][i]);icon.append(path);tab.prepend(icon);
     tab.addEventListener('click',()=>{if(active!==i)select(i);});
     tab.addEventListener('keydown',ev=>{
       const next={ArrowRight:(i+1)%tasks.length,ArrowLeft:(i+tasks.length-1)%tasks.length,Home:0,End:tasks.length-1}[ev.key];
@@ -60,8 +72,12 @@
   function update(){
     restore=null;$('request-reset').textContent='还原示例';
     generation++;fallback.hidden=true;fallback.value='';
+    document.querySelector('.lesson-number').textContent='练习 '+String(active+1).padStart(2,'0');
     const edit=mode.value==='edit';
     $('request-target-row').hidden=!edit;target.disabled=!edit;
+    $('review-row').hidden=!edit;
+    review.disabled=!edit||!target.value.trim();
+    if(review.disabled||target.value!==drafts[active].target)review.value='none';
     copy.disabled=!goal.value.trim()||(edit&&!target.value.trim());
     status.textContent=!goal.value.trim()?'请填写需求':copy.disabled?'先填可改范围':'仅复制，不会发送';
     drafts[active]={goal:goal.value,target:target.value};
@@ -85,7 +101,7 @@
     const link=$('task-guide');link.href='#'+task.link;link.textContent=task.guide+' →';
     $('task-extra')?.remove();
     if(task.extra){const extra=document.createElement('a');extra.id='task-extra';extra.href='#'+task.extra[0];extra.textContent=task.extra[1]+' →';link.after(extra);}
-    mode.value='draft';goal.value=drafts[i].goal;target.value=drafts[i].target;
+    review.value='none';mode.value='draft';goal.value=drafts[i].goal;target.value=drafts[i].target;
     update();
   }
   function request(){
@@ -94,11 +110,17 @@
       inspect:'只读核对目标工程或我提供的材料。不要写入、切换工程或运行构建。',
       edit:'仅允许修改以下范围。先核对目标工程和恢复点，保留无关内容及后来编辑。\n'+target.value.trim()
     }[mode.value];
+    let test=mode.value==='draft'?'':'本次不要录制画面或声音。';
+    if(mode.value==='edit'&&!review.disabled&&review.value!=='none'){
+      const media=review.value==='mix'?'目标游戏画面和能单独取得的 Studio 游戏声。先听范围内的音频文件，再听实际混音。保持电脑音量和静音状态，不干扰其他应用播放。不能隔离声音时只录画面。多工程错开复验，不动其他窗口，不录共享声音。Windows 下录音或控制预览时通过录制助手自动排队，轮到时重新核对目标。':'目标游戏画面，不录声音。';
+      test='允许在本机预览上述片段并短录'+media+'不录桌面、麦克风或其他内容，不上传。请看实际过程，在允许范围内优化后按同一路线复验，指出没能验证的部分。';
+    }
     const finish = mode.value==='edit'?'改后从目标读回，说明实际验证结果和未验证项。此请求不包含删除独有内容、不可逆覆盖、外部服务或发布。':'请说明判断依据和仍需核实的部分。';
     const heading={draft:'我想达到的效果',inspect:'请核对以下目标与现状',edit:'请在指定范围内实现'}[mode.value];
-    return ['请使用 $letsgal-authoring。'+permission,heading+'\n'+goal.value.trim(),finish].join('\n\n');
+    return ['请使用 $letsgal-authoring。'+permission,heading+'\n'+goal.value.trim(),test,finish].filter(Boolean).join('\n\n');
   }
   mode.addEventListener('change',update);
+  review.addEventListener('change',update);
   for(const field of [target,goal])field.addEventListener('input',update);
   $('request-reset').addEventListener('click',()=>{
     const prior={...drafts[active]};
@@ -127,5 +149,14 @@
   }
   window.addEventListener('hashchange',revokeMode);
   window.addEventListener('pageshow',e=>{if(e.persisted)revokeMode();});
+  window.LetsGalRequests=Object.freeze({
+    current:()=>({task:active,text:goal.value}),
+    reuse:(task,value)=>{
+      if(!tasks[task]||typeof value!=='string')return;
+      drafts[task]={goal:value,target:''};select(task);revokeMode();
+      review.value='none';goal.focus();
+    },
+    label:task=>tasks[task]?.label
+  });
   select(0);
 })();

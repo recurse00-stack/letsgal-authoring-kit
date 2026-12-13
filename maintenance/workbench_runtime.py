@@ -1,6 +1,6 @@
 """Local optional-package registry and offline Wiki. Python 3.10+, standard library."""
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import copy
 import hashlib
 import html
@@ -21,10 +21,13 @@ VERSION = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,79}')
 def ordinary(path):
     path = Path(os.path.abspath(path))
     for part in (path, *path.parents):
-        if part.exists() or part.is_symlink():
+        # lstat also identifies a dangling link. Never follow it to test existence.
+        try:
             s = part.lstat()
-            if stat.S_ISLNK(s.st_mode) or getattr(s, 'st_file_attributes', 0) & 0x400:
-                raise ValueError('Linked paths are not supported: ' + str(part))
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(s.st_mode) or getattr(s, 'st_file_attributes', 0) & 0x400:
+            raise ValueError('Linked paths are not supported: ' + str(part))
     return path
 
 def token(value, version=False):
@@ -43,7 +46,8 @@ def relative(root, name):
     for part in parts:
         if part.endswith(('.', ' ')) or part.split('.')[0].upper() in {'CON','PRN','AUX','NUL',*[f'COM{i}' for i in range(10)],*[f'LPT{i}' for i in range(10)]}:
             raise ValueError('Invalid Windows path component')
-    root = ordinary(root)
+    # The full path check includes the root and every parent, even for a new file.
+    root = Path(os.path.abspath(root))
     result = ordinary(root.joinpath(*parts))
     if not result.is_relative_to(root): raise ValueError('Path escaped package')
     return result
@@ -52,7 +56,12 @@ def sha(data): return hashlib.sha256(data).hexdigest()
 
 def read_bytes(path):
     path = ordinary(path)
-    if not path.is_file() or path.stat().st_size > MAX_BYTES: raise ValueError('Missing or oversized file: '+str(path))
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        raise ValueError('Missing or oversized file: '+str(path)) from None
+    if not stat.S_ISREG(info.st_mode) or getattr(info,'st_file_attributes',0) & 0x400 or info.st_size > MAX_BYTES:
+        raise ValueError('Missing or oversized file: '+str(path))
     return path.read_bytes()
 
 def unique(pairs):
@@ -139,9 +148,11 @@ def validate_library(value, meta):
             raise ValueError('Invalid/duplicate document ID')
         seen.add(doc['id'])
         audience_fields(doc)
-        if not isinstance(doc.get('title'),str) or not 0<len(doc['title'])<=200 or not isinstance(doc.get('html'),str) or len(doc['html'])>1000000:
+        if not isinstance(doc.get('title'),str) or not doc['title'].strip() or len(doc['title'])>200 or not isinstance(doc.get('html'),str) or len(doc['html'])>1000000:
             raise ValueError('Invalid Wiki document')
-    validate_navigation(item.get('navigation'),docs)
+    if 'navigation' in item:
+        if item['navigation'] is None:raise ValueError('Invalid Wiki navigation')
+        validate_navigation(item['navigation'],docs)
     return item
 
 def load_state(area, package_id):
@@ -183,7 +194,7 @@ def collect_legacy(area, overrides=None):
     if len(items)>200: raise ValueError('Too many registered Wiki versions')
     return {'schema':1,'kind':'letsgal-wiki-library','items':items}
 
-def collect(area, overrides=None, staged=None):
+def collect(area, overrides=None, staged=None, progress=None, issues=None):
     # Older standalone installers can still carry this single-file runtime.
     try:
         from workbench_packages import library
@@ -191,11 +202,22 @@ def collect(area, overrides=None, staged=None):
         if error.name != 'workbench_packages': raise
         # Prefer the installed main registry when an optional installer runs alone.
         installed=relative(area,'workbench/workbench_packages.py')
+        if relative(area,'workbench/current/edition.json').is_file():
+            installed=relative(area,'workbench/current/workbench_packages.py')
+            if not installed.is_file():raise ValueError('Protected workbench helper missing')
         if not installed.exists():return collect_legacy(area, overrides)
         import sys
         sys.path.insert(0,str(installed.parent))
         from workbench_packages import library
     normalized={('addon/'+k if '/' not in k else k):v for k,v in (overrides or {}).items()}
+    if progress or issues is not None:
+        # A separately shipped single-file runtime may find older installed helpers.
+        import inspect
+        parameters=inspect.signature(library).parameters
+        optional={k:v for k,v in (('progress',progress),('issues',issues)) if k in parameters}
+        if 'issues' not in parameters and relative(area,'workbench/current/edition.json').exists():
+            raise ValueError('Protected workbench helper mismatch')
+        return library(area, normalized, staged, **optional)
     return library(area, normalized, staged)
 
 def inject(base, library):
@@ -219,6 +241,46 @@ def lock(area):
     finally:
         stream.close();path.unlink()
 
+def verify_output(path, data):
+    if read_bytes(path) != data:
+        raise ValueError('Output readback failed')
+
+
+def write_outputs(area, changed, before, done, parallel):
+    # All writes retain the original order. Only readbacks from a large setup can
+    # overlap. Drain them before publishing the receipt and before any rollback.
+    pool = nullcontext(None)
+    if parallel:
+        from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+        pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix='WikiReadback')
+    with pool as reader:
+        pending = set()
+        for path,data in changed.items():
+            if path == area/'workbench/current/edition.json':
+                for job in pending:
+                    job.result()
+                pending.clear()
+            if len(pending) >= 4:
+                ready,pending = wait(pending,return_when=FIRST_COMPLETED)
+                for job in ready:
+                    job.result()
+            if (read_bytes(path) if path.exists() else None)!=before[path]:raise ValueError('File changed during operation')
+            path.parent.mkdir(parents=True,exist_ok=True)
+            temp=path.with_name('.'+path.name+'.'+uuid.uuid4().hex+'.tmp')
+            try:
+                with temp.open('xb') as out:out.write(data)
+                os.replace(temp,path)
+                done.append(path)
+            finally:
+                if temp.exists():temp.unlink()
+            if reader:
+                pending.add(reader.submit(verify_output,path,data))
+            else:
+                verify_output(path,data)
+        for job in pending:
+            job.result()
+
+
 def commit_files(area, changes, label):
     """Back up exact prior bytes, replace files atomically, restore all on failure."""
     area=ordinary(area)
@@ -228,24 +290,21 @@ def commit_files(area, changes, label):
     changed={p:data for p,data in changes.items() if not p.exists() or read_bytes(p)!=data}
     if not changed:return {'status':'verified-unchanged','backup':None,'changed':0}
     before={p:read_bytes(p) if p.exists() else None for p in changed}
-    backup=relative(area,'backups/'+time.strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8]+'-'+label)
-    backup.mkdir(parents=True)
-    for path,data in before.items():
-        if data is not None:
-            dest=backup/path.relative_to(area);dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
-    (backup/'recovery.json').write_bytes(encode({'previous':{str(p.relative_to(area)):None if d is None else sha(d) for p,d in before.items()}}))
+    backup=None
+    # Repeated background scroll samples share a daily snapshot. Explicit edits
+    # and the first sample of the day always retain an independent recovery set.
+    sampled=(label=='reader-progress' and set(before)=={area/'workbench/reader.json'}
+             and any(relative(area,'backups').glob(time.strftime('%Y%m%d')+'-*-reader-progress/recovery.json')))
+    if not sampled:
+        backup=relative(area,'backups/'+time.strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8]+'-'+label)
+        backup.mkdir(parents=True)
+        for path,data in before.items():
+            if data is not None:
+                dest=backup/path.relative_to(area);dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
+        (backup/'recovery.json').write_bytes(encode({'previous':{str(p.relative_to(area)):None if d is None else sha(d) for p,d in before.items()}}))
     done=[]
     try:
-        for path,data in changed.items():
-            if (read_bytes(path) if path.exists() else None)!=before[path]:raise ValueError('File changed during operation')
-            path.parent.mkdir(parents=True,exist_ok=True)
-            temp=path.with_name('.'+path.name+'.'+uuid.uuid4().hex+'.tmp')
-            try:
-                with temp.open('xb') as out:out.write(data)
-                os.replace(temp,path);done.append(path)
-            finally:
-                if temp.exists():temp.unlink()
-            if read_bytes(path)!=data:raise ValueError('Output readback failed')
+        write_outputs(area,changed,before,done,label=='workbench-setup' and len(changed)>=12)
     except Exception:
         for path in reversed(done):
             if before[path] is None:path.unlink()
@@ -253,21 +312,74 @@ def commit_files(area, changes, label):
                 temp=path.with_name('.'+path.name+'.restore-'+uuid.uuid4().hex)
                 temp.write_bytes(before[path]);os.replace(temp,path)
         raise
-    return {'status':'changed','backup':str(backup),'changed':len(changed)}
+    return {'status':'changed','backup':str(backup) if backup else None,'changed':len(changed)}
 
-def refresh_changes(area, base=None, overrides=None, staged=None):
+def runtime_files(source):
+    """Use the reviewed binary set only in the Windows portable edition."""
+    root = relative(source, 'Runtime')
+    if not root.exists():
+        return {}
+    pinned = read_json(relative(source, 'maintenance/runtime-files.json'))
+    if pinned['schema'] != 1 or 'python.exe' not in pinned['files']:
+        raise ValueError('Runtime inventory missing')
+    data = {}
+    for name,digest in pinned['files'].items():
+        payload = read_bytes(relative(root, name))
+        if sha(payload) != digest:
+            raise ValueError('Runtime checksum mismatch')
+        data[name] = payload
+    if set(file_map(root)) != set(data):
+        raise ValueError('Unexpected files in the runtime')
+    return data
+
+
+def prepared_cache(area, base, library):
+    """Re-read the registered sources. Never trust a timestamp to detect user edits."""
+    path = relative(area,'workbench/MANUAL.html')
+    receipt = relative(area,'workbench/page-cache.json')
+    key = sha(b'v1\0' + base + b'\0' + encode(library))
+    if path.is_file() and receipt.is_file():
+        previous = read_bytes(path)
+        if read_bytes(receipt) == encode({'input':key,'output':sha(previous)}):
+            return {path:previous},True
+    page = inject(base.decode('utf-8-sig'),library).encode('utf-8')
+    if len(page)>MAX_BYTES:
+        raise ValueError('Combined Wiki exceeds the 20 MB reading limit')
+    return {path:page,receipt:encode({'input':key,'output':sha(page)})},False
+
+
+def refresh_changes(area, base=None, overrides=None, staged=None, progress=None):
     base_path=relative(area,'workbench/MANUAL.base.html')
     if base is None:
         if not base_path.exists():return {},{'status':'pending','reason':'Main workbench is not installed'}
         base=read_bytes(base_path)
-    library=collect(area,overrides,staged)
-    page=inject(base.decode('utf-8-sig'),library).encode('utf-8')
-    if len(page)>MAX_BYTES: raise ValueError('Combined Wiki exceeds the 20 MB reading limit')
-    return {relative(area,'workbench/MANUAL.html'):page},{'status':'ready','items':len(library['items']),'documents':sum(len(i['documents']) for i in library['items']),'path':str(area/'workbench/MANUAL.html')}
+    if progress: progress('registry')
+    issues=[]
+    library=collect(area,overrides,staged,progress=progress,issues=issues)
+    if len(encode(library))*6+len(base)>MAX_BYTES:
+        try:from workbench_library import limit
+        except ModuleNotFoundError as error:
+            if error.name!='workbench_library' or relative(area,'workbench/current/edition.json').exists():raise
+        else:limit(library,base,issues,overrides or {})
+    if staged and any(i['key']=='workbench/libraries' or i['reason']=='limit' for i in issues):
+        if any(p.parent.name=='libraries' for p in staged):
+            raise ValueError('Cannot verify library update. Preserved the existing files.')
+    if progress: progress('index')
+    changes,cached=prepared_cache(area,base,library)
+    return changes,{'status':'ready','issues':issues,'cached':cached,'items':len(library['items']),'documents':sum(len(i['documents']) for i in library['items']),'path':str(area/'workbench/MANUAL.html')}
 
-def refresh(area):
+def refresh(area, progress=None):
     with lock(area):
-        changes,report=refresh_changes(area)
+        changes={}
+        if relative(area,'workbench/current/edition.json').exists():
+            import sys
+            sys.path.insert(0,str(relative(area,'workbench/current')))
+            try:from workbench_install import compatibility
+            finally:sys.path.pop(0)
+            changes=compatibility(ordinary(area))
+        pages,report=refresh_changes(area,base=changes.get(ordinary(area)/'workbench/MANUAL.base.html'),progress=progress)
+        changes.update(pages)
+        if progress: progress('finish')
         report['write']=commit_files(area,changes,'wiki') if changes else None
         return report
 
@@ -280,11 +392,11 @@ def rewrite_document_links(page, replace):
     return re.sub(r'(?P<script><script\b[^>]*>.*?</script\s*>)|<a\b[^>]*>',rewrite,page,flags=re.I|re.S)
 
 
-def setup(source,area):
+def setup(source,area,install_runtime=False,progress=None):
     source=ordinary(source)
     area=ordinary(area)
     if area==source or area.is_relative_to(source) or source.is_relative_to(area):raise ValueError('User area and public source must not overlap')
-    base=read_bytes(source/'MANUAL.html')
+    public=base=read_bytes(source/'MANUAL.html')
     linked={};document_changes={}
     def link(match):
         href=html.unescape(match[1]);u=urlsplit(href)
@@ -292,8 +404,9 @@ def setup(source,area):
         file=relative(source,unquote(u.path));destination=file.as_uri()
         if file.is_file():
             key=sha(unquote(u.path).encode())[:24]
+            destination='documents/'+key+'.txt'
             linked[destination]=key
-            document_changes[relative(area,'workbench/documents/'+key+'.txt')]=read_bytes(file)
+            document_changes[relative(area,'workbench/'+destination)]=read_bytes(file)
         return 'href="'+html.escape(destination+('?' + u.query if u.query else '')+('#'+u.fragment if u.fragment else ''),quote=True)+'"'
     base=rewrite_document_links(base.decode('utf-8-sig'),link).encode('utf-8')
     runtime=read_bytes(source/'maintenance/workbench_runtime.py')
@@ -302,18 +415,44 @@ def setup(source,area):
     import sys
     sys.path.insert(0,str(ordinary(source/'maintenance')))
     with lock(area):
+        from workbench_install import incoming, protect, MODULES
+        from workbench_library import boundary
         from workbench_personal import seed_changes
-        seeded=seed_changes(area)
-        changes,report=refresh_changes(area,base,staged=seeded)
+        stamp=incoming(source,area)
+        seeded={}
+        warnings=[]
+        with boundary(warnings,'personal/letsgal-personal'):
+            pending=seed_changes(area)
+            if pending:
+                from workbench_personal import library_item
+                library_item(area,None,pending)
+            seeded=pending
+        changes,report=refresh_changes(area,base,staged=seeded,progress=progress)
+        report['issues'].extend(x for x in warnings if x not in report['issues'])
         changes.update(seeded)
         changes.update({relative(area,'workbench/MANUAL.base.html'):base,relative(area,'workbench/workbench_runtime.py'):runtime})
         changes.update(document_changes)
         changes[relative(area,'workbench/document-links.json')]=encode(linked)
-        for name in ('workbench_packages.py','workbench_server.py','workbench_personal.py','workbench_mounts.py'):
+        for name in MODULES:
             file=source/'maintenance'/name
             if file.exists():changes[relative(area,'workbench/'+name)]=read_bytes(file)
+        portable=source/'maintenance/portable.py'
+        if portable.is_file():
+            changes[relative(area,'workbench/portable.py')]=read_bytes(portable)
+        if install_runtime and relative(source,'Runtime').is_dir():
+            # Immutable release-specific directory, separate from user documents.
+            name='workbench/Runtime-31411-a1'
+            target=relative(area,name)
+            approved=runtime_files(source)
+            if target.exists():
+                if file_map(target)!={k:sha(v) for k,v in approved.items()}:
+                    raise ValueError('Existing private runtime differs. Preserving it for review.')
+            else:
+                changes.update({relative(area,name+'/'+k):v for k,v in approved.items()})
         launcher=source/'Open-Workbench.cmd'
         if launcher.exists():changes[relative(area,'workbench/Open-Workbench.cmd')]=read_bytes(launcher)
+        protect(area,stamp,changes,public,source)
+        if progress: progress('finish')
         report['write']=commit_files(area,changes,'workbench-setup')
         return report
 
@@ -349,14 +488,16 @@ def main():
     commands=parser.add_subparsers(dest='command',required=True)
     for name in ('refresh','setup','state'):
         p=commands.add_parser(name);p.add_argument('--user-area',type=Path,required=True)
-        if name=='setup':p.add_argument('--source',type=Path,required=True)
+        if name=='setup':
+            p.add_argument('--source',type=Path,required=True)
+            p.add_argument('--install-runtime',action='store_true')
         if name=='state':
             p.add_argument('--id',required=True);p.add_argument('--version');p.add_argument('--enabled',choices=['yes','no'])
             p.add_argument('--show-when-paused',choices=['yes','no']);p.add_argument('--package-type',choices=['addon','plugin-guide','personal'],default='addon')
     args=parser.parse_args()
     try:
         area=ordinary(args.user_area)
-        if args.command=='setup':result=setup(args.source,area)
+        if args.command=='setup':result=setup(args.source,area,args.install_runtime)
         elif args.command=='refresh':result=refresh(area)
         else:result=change_state(area,args.id,args.version,None if args.enabled is None else args.enabled=='yes',None if args.show_when_paused is None else args.show_when_paused=='yes',args.package_type)
         print(json.dumps(result,ensure_ascii=False));return 0

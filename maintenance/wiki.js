@@ -1,6 +1,8 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id), data=JSON.parse($('wiki-data').textContent);
+  const presenting=data.presentation===true||(!data.local&&!data.manager&&new URLSearchParams(location.search).has('present'));
+  if(presenting)document.body.classList.add('presenting');
   const labels={main:'引擎创作',skills:'插件指南',references:'创作参考',personal:'个人资料'};
   const modules={main:{title:'引擎创作',summary:'安装、连接与剧情制作'},skills:{title:'插件指南',summary:'按插件与阅读版本查用法'},personal:{title:'个性化',summary:'我的要求、记忆和创作参考'}};
   const moduleOf=section=>section==='references'?'personal':section;
@@ -236,12 +238,12 @@
   function fillRail(space,edition,article,mode){
     const select=$('space-switcher');const root=text('option','工作台 · 全部资料');root.value='home';select.replaceChildren(root);
     for(const [key,m] of Object.entries(modules)){const group=text('optgroup');group.label=m.title;const module=text('option',m.title+' · 模块首页');module.value='module/'+key;group.append(module);for(const s of spaces.filter(s=>moduleOf(s.section)===key)){const option=text('option',s.title);option.value=s.key;group.append(option);}select.append(group);}select.value=space?.key||(context.category&&context.category!=='all'?'module/'+context.category:'home');
-    $('rail-context').textContent=space?'当前指南':'工作台';show('rail-version-wrap',Boolean(space&&space.key!==personalKey));
+    $('rail-context').textContent=space?'当前指南':'资料库';show('rail-version-wrap',Boolean(space&&space.key!==personalKey));
     if(space){const v=$('reading-version');v.replaceChildren();if(!edition){const hint=text('option','选择阅读版本');hint.value='';v.append(hint);}
       for(const row of space.versions){const opt=text('option',row.version);opt.value=row.uid;v.append(opt);}v.value=edition?.uid||'';
     }
     const nav=$('rail-chapters');nav.replaceChildren();
-    const add=(title,hash,current)=>{const a=link(title,hash);if(current)a.setAttribute('aria-current','page');nav.append(a);};
+    const add=(title,hash,current)=>{const a=link(title,hash);if(navIcons[hash])a.prepend(glyph(navIcons[hash]));if(current)a.setAttribute('aria-current','page');nav.append(a);};
     if(space){add('← '+modules[moduleOf(space.section)].title,'module/'+moduleOf(space.section),false);add('指南首页',spaceHash(space.key,edition?.uid),!article);
       if(edition){
         for(const group of groupsFor(edition)){
@@ -262,11 +264,11 @@
       for(const [key,title] of Object.entries({requirements:'我的要求',memory:'长期记忆',guide:'我的指南'}))add(title,'personal-edit/'+key,context.editorKey===key);
     }else{
       for(const [key,m] of Object.entries(modules))add(m.title,'module/'+key,context.category===key);
-      if(['home','packages','help','all','ai-guides'].includes(mode)){add('包管理','packages',mode==='packages');add('使用与接入','help',mode==='help');add('阅读与打印','all',mode==='all');}
+      if(['home','packages','help','all','ai-guides'].includes(mode)){nav.append(text('p','管理与帮助','rail-group'));add('包管理','packages',mode==='packages');add('使用与接入','help',mode==='help');add('阅读与打印','all',mode==='all');}
       if(pages.some(p=>p.audience==='ai'))add('AI 参考','ai-guides',mode==='ai-guides');
       if(mode==='help'||article)for(const p of pages.filter(p=>helpIds.has(p.id)))add(p.title,p.id,p.id===article?.id);
     }
-    $('rail-home').toggleAttribute('aria-current',mode==='home');
+    if(mode==='home')$('rail-home').setAttribute('aria-current','page');else $('rail-home').removeAttribute('aria-current');
   }
   let tocHeadings=[],tocPending=false;
   function updateToc(){
@@ -284,10 +286,14 @@
       const a=$(p.id),ai=p.audience==='ai';
       a.hidden=mode==='all'?ai:a!==article;
       const include=article?a===article:mode==='ai-guides'?ai:!ai&&(edition?p.editionUid===edition.uid:mode==='help'?helpIds.has(p.id):mode==='module'?moduleOf(p.area)===category:['home','all','packages'].includes(mode));
-      a.classList.toggle('print-included',include);
+      const privatePage=p.area==='personal'||p.spaceKey===personalKey;
+      a.classList.toggle('print-private',privatePage&&include);
+      a.classList.toggle('print-included',include&&!privatePage);
     }
-    $('print-manual').disabled=!document.querySelector('.print-included');
-    $('print-manual').textContent=article?'打印本页':mode==='ai-guides'?'打印 AI 参考':mode==='space'?'打印本指南':mode==='module'?'打印本模块':'打印创作指南';
+    const privateOnly=!document.querySelector('.print-included')&&!!document.querySelector('.print-private');
+    $('print-manual').disabled=!document.querySelector('.print-included,.print-private');
+    $('print-manual').title=privateOnly?'个人资料需单独确认打印':'默认不含个人资料';
+    $('print-manual').textContent=article?'打印本页':mode==='ai-guides'?'打印 AI 参考':mode==='space'?'打印本指南':mode==='module'?'打印本模块':'打印创作指南';$('print-manual').prepend(glyph(navIcons.all));
   }
   function setReadingLinks(page,edition,isAI){
     const onward=$('reader-nav');onward.replaceChildren();
@@ -319,6 +325,49 @@
     else crumb.textContent=mode==='module'?modules[category].title:mode==='editor'?'个性化 / 编辑我的个人包':page?.title||({home:'主页','ai-guides':'AI 参考',packages:'包管理',help:'使用与接入',all:'创作指南合辑',missing:'资料暂不可读'}[mode]);
     $('reader-back').href='#'+(space?spaceHash(space.key,edition?.uid):'help');$('reader-back').textContent='← 返回'+(space?space.title:'使用与接入');
   }
+  const navIcons={
+    'module/main':'M12 6C9 4 6 4 2 4v15c5 0 7 0 10 2 3-2 5-2 10-2V4c-4 0-7 0-10 2v15',
+    'module/skills':'M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5',
+    'module/personal':'M4 7h4m5 0h7M4 17h7m5 0h4M13 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m3 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+    packages:'M12 2 2 7v10l10 5 10-5V7L12 2M2 7l10 5 10-5m-10 5v10M7 4.5l10 5',
+    help:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2.2m0 3v.2',
+    all:'M6 8V3h12v5M6 17H3V8h18v9h-3m0-4H6v8h12zm0-2h.2',
+    'ai-guides':'M11 4l2.3 6.7L20 13l-6.7 2.3L11 22l-2.3-6.7L2 13l6.7-2.3zM19 2v5m-2.5-2.5h5'
+  };
+  function glyph(d){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('glyph');
+    const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);svg.append(path);return svg;
+  }
+  for(const [id,d] of Object.entries({
+    'rail-home':'M3 10l9-8 9 8v11h-6v-7H9v7H3Z',
+    'load-library':'M3 8V5h6l2 2h10v13H3V8h18M12 17v-6m-3 3 3-3 3 3',
+    'print-manual':navIcons.all,'request-copy':'M9 9h12v12H9zM6 15H3V3h12v3'
+  }))$(id).prepend(glyph(d));
+  function updateProgress(){
+    const span=document.documentElement.scrollHeight-innerHeight;
+    document.querySelector('.reading-line').style.transform='scaleX('+(span>0?Math.min(1,Math.max(0,scrollY/span)):1)+')';
+  }
+  function setFocus(on){
+    document.body.classList.toggle('focused',on);
+    $('focus-mode').setAttribute('aria-pressed',String(on));
+    $('focus-mode').textContent=on?'退出专注':'专注阅读';
+    updateProgress();
+  }
+  $('focus-mode').addEventListener('click',()=>setFocus(!document.body.classList.contains('focused')));
+  window.addEventListener('keydown',e=>{if(e.key==='Escape' && document.body.classList.contains('focused'))setFocus(false);});
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  window.addEventListener('resize',updateProgress);
+  let size=16;
+  function restoreFont(n){
+    size=Math.max(14,Math.min(22,Number.isInteger(n)?n:16));
+    document.documentElement.style.setProperty('--reading-size',size+'px');
+    $('text-less').disabled=size===14;$('text-more').disabled=size===22;updateProgress();
+  }
+  for(const [id,step] of [['text-less',-1],['text-more',1]])$(id).addEventListener('click',()=>{
+    restoreFont(size+step);window.dispatchEvent(new CustomEvent('letsgal-font',{detail:size}));
+  });
+
   function route(scroll=true){
     report('');
     let raw=location.hash.slice(1)||'home',hash;try{hash=decodeURIComponent(raw);}catch{hash='invalid';}
@@ -332,9 +381,13 @@
     else if(['main','category/main','skills','references','personal'].includes(hash)){mode='module';category=hash==='category/main'?'main':moduleOf(hash);}
     else if(['packages','help','all','home','ai-guides'].includes(hash))mode=hash;
     else missing=true;
+    if(presenting&&(mode==='editor'||mode==='packages'||category==='personal'))missing=true;
     if(missing){mode='missing';space=null;edition=null;article=null;}
     if(space)category=moduleOf(space.section);
     context={space,edition,article,mode,category,editorKey};
+    document.body.dataset.view=mode;
+    if(mode!=='reader')setFocus(false);
+    queueMicrotask(updateProgress);
     show('ai-shelf',mode==='ai-guides');if(mode==='ai-guides')fillAIShelf();
     show('home-view',mode==='home'||mode==='module');show('hero',mode==='home');show('personal-editor',mode==='editor');show('edit-personal',space?.key===personalKey);show('space-view',mode==='space');show('help-view',mode==='help');show('packages',mode==='packages');show('unavailable-view',mode==='missing');show('reader-view',mode==='reader'||mode==='all');
     const isAI=page?.audience==='ai';
@@ -348,7 +401,16 @@
     if(mode==='editor')window.dispatchEvent(new CustomEvent('letsgal-editor-route',{detail:{document:editorKey}}));
     setSearchScope(space,edition,mode,category,isAI);
     $('rail').classList.remove('open');$('menu-toggle').setAttribute('aria-expanded','false');
-    if(scroll){if(article)requestAnimationFrame(()=>{const target=$(hash)||article;target.scrollIntoView({block:'start'});target.setAttribute('tabindex','-1');target.focus({preventScroll:true});});else window.scrollTo(0,0);}
+    window.dispatchEvent(new Event('letsgal-view'));
+    if(scroll){
+      if(article)requestAnimationFrame(()=>{
+        if(context.article!==article)return;
+        const target=$(hash)||article;
+        target.scrollIntoView({block:'start'});target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
+        window.dispatchEvent(new CustomEvent('letsgal-positioned',{detail:target.id}));
+      });
+      else window.scrollTo(0,0);
+    }
   }
   function rebuildIndex(){
     index=[];
@@ -362,7 +424,7 @@
     const folded=value.toLocaleLowerCase();let cursor=0;
     while(cursor<value.length){let at=value.length,len=0;for(const t of terms){const found=folded.indexOf(t,cursor);if(found>=0&&found<at){at=found;len=t.length;}}container.append(document.createTextNode(value.slice(cursor,at)));if(!len)break;container.append(text('mark',value.slice(at,at+len)));cursor=at+len;}
   }
-  // Literal search takes priority. Expand author vocabulary only if it has no hits in this scope.
+  // Exact headings lead. Rank concept-matched headings above incidental literal body mentions.
   const searchConcepts = [
     ['背景音乐', 'bgm', '背景乐', '配乐'],
     ['换曲', '切换音乐', '更换音乐', '换音乐', '交替过渡', '切换', '更换', '换'],
@@ -376,7 +438,21 @@
     ['续作', '中断', '接着做', '上次'],
     ['台词', '改字', '改词', '对白'],
     ['录屏', '录像', '视频'],
-    ['读回', '回读', '核对']
+    ['读回', '回读', '核对'],
+    ['revision_conflict','版本冲突','修订冲突','写入冲突','并发修改'],
+    ['session_pending_approval','连接待批准','待批准','授权弹窗'],
+    ['tool_group_disabled','工具组关闭','工具被关','未启用工具组'],
+    ['read_only','只读','不能写入'],
+    ['bad-path','请求路径不对','路径错误'],
+    ['project_mismatch','target_changed','目标变更','工程不符'],
+    ['静音','没声音','无声','听不到','录不到声音'],
+    ['进程录音','共享混音','串音','多工程录音','录音'],
+    ['镜头','相机','摄像机','运镜','camera'],
+    ['配音','语音','voice','人声'],
+    ['覆写','覆盖','覆盖安装'],['解除挂载','卸载资料','取消挂载'],
+    ['素材','资源','asset'],['备份','回滚','选择性恢复','迁移'],
+    ['重连','重新连接','连接断开','休眠','连接过期'],
+    ['分支','选项','选择肢','选项卡','menu'],['检查点','恢复点','checkpoint']
   ];
   const searchVocabulary = new Map();
   for (const group of searchConcepts) {
@@ -420,17 +496,26 @@
     if(!query){$('result-list').replaceChildren();return;}
     const rows=index.filter(i=>i.ai===ai&&(local?i.editionUid===context.edition?.uid:scope==='all'||scope==='ai'||moduleOf(i.area)===scope));
     const words=[...new Set(query.toLocaleLowerCase().split(/\s+/).filter(Boolean))];
-    let found=findSections(rows,words.map(t=>[t]));
-    if(!found.length)found=findSections(rows,questionGroups(query));
+    const literalHits=findSections(rows,words.map(t=>[t]));
+    const groups=questionGroups(query), matches=new Map();
+    for(const row of literalHits)matches.set(row.id,{...row,rank:row.score===words.length?1000:1});
+    for(const row of findSections(rows,groups)){
+      const prior=matches.get(row.id),rank=2*row.score+(prior?.rank||0);
+      matches.set(row.id,{...row,terms:prior?.terms||row.terms,rank});
+    }
+    const found=[...matches.values()].sort((a,b)=>b.rank-a.rank);
     $('search-count').textContent=found.length?found.length+' 个相关段落'+(found.length>60?' · 显示前 60 个':''):'没有找到匹配内容';
     const results=found.slice(0,60).map(i=>{const terms=i.terms;const a=link('',i.id,'search-item'),s=spaces.find(s=>s.key===i.spaceKey),v=s?.versions.find(v=>v.uid===i.editionUid);a.append(text('small',(s?s.title+' / '+v.version:'工作台帮助')+' / '+i.page));const title=text('strong');marked(title,i.title,terms);a.append(title);const at=Math.min(...terms.map(t=>i.text.toLocaleLowerCase().indexOf(t)).filter(n=>n>=0),i.text.length),start=Math.max(0,at-36),p=text('p');marked(p,(start?'…':'')+i.text.slice(start,start+150)+(i.text.length>start+150?'…':''),terms);a.append(p);a.addEventListener('click',()=>{$('search').value='';search();if(location.hash==='#'+i.id)route();});return a;});
     if(!results.length)results.push(text('p',ai?'试试其他关键词，或切换到创作指南。':'可换个说法，或在搜索框右侧切换资料范围。'));
     $('result-list').replaceChildren(...results);
   }
   function attachCopyButtons() {
+    const onboarding=document.querySelector('#wiki01 blockquote');
     for (const node of document.querySelectorAll('.article blockquote,.article pre')) {
       if (node.querySelector('.copy-btn')) continue;
-      const button=text('button',node.tagName==='PRE'?'复制代码':'复制需求','copy-btn'); button.type='button';
+      const label = node === onboarding ? '复制给 Codex' :
+        (node.tagName==='PRE'?'复制代码':'复制需求');
+      const button=text('button',label,'copy-btn'); button.type='button';
       button.addEventListener('click',async()=>{
         const copy=node.cloneNode(true); copy.querySelector('.copy-btn')?.remove();
         const value=copy.textContent.trim();
@@ -440,10 +525,13 @@
             const field=document.createElement('textarea'); field.value=value; field.style.position='fixed'; field.style.opacity='0'; document.body.append(field); field.select();
             const ok=document.execCommand('copy'); field.remove(); if(!ok) throw Error('copy');
           }
-          button.textContent='已复制'; setTimeout(()=>button.textContent=node.tagName==='PRE'?'复制代码':'复制需求',1600);
+          button.textContent='已复制'; setTimeout(()=>button.textContent=label,1600);
         } catch { button.textContent='请选中文字复制'; }
       });
-      node.append(button);
+      if (node === onboarding) {
+        button.classList.add('copy-onboarding');
+        node.prepend(button);
+      } else node.append(button);
     }
   }
 
@@ -455,7 +543,13 @@
   $('clear-search').addEventListener('click',()=>{$('search').value='';search();$('search').focus();});
   document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('search').focus();$('search').select();}if(e.key==='Escape'){$('search').value='';search();$('rail').classList.remove('open');$('menu-toggle').setAttribute('aria-expanded','false');}});
   $('menu-toggle').addEventListener('click',()=>{$('menu-toggle').setAttribute('aria-expanded',String($('rail').classList.toggle('open')));});
-  $('print-manual').addEventListener('click',()=>window.print());
+  $('print-manual').addEventListener('click',()=>{
+    const privatePages=[...document.querySelectorAll('.print-private')];
+    if(document.querySelector('.print-included')||!privatePages.length){window.print();return;}
+    if(!window.confirm('这是个人资料，可能包含私人要求和记忆。确定只打印当前选中的个人内容吗？'))return;
+    try{privatePages.forEach(a=>a.classList.add('print-included'));window.print();}
+    finally{privatePages.forEach(a=>a.classList.remove('print-included'));}
+  });
   document.querySelectorAll('a[href="#home"]').forEach(a=>a.addEventListener('click',()=>{$('search').value='';search();report('');if(location.hash==='#home')route();}));
   $('load-library').addEventListener('click',()=>$('library-file').click());
   $('library-file').addEventListener('change',async e=>{
@@ -476,7 +570,46 @@
     }catch(error){report('资料载入未完成。'+error.message);}
     e.target.value='';
   });
-  window.LetsGalWiki=Object.freeze({schema:2,register:registerLibrary,preview:(source)=>markdownBody(source,'personal-preview','personal-preview')});document.body.classList.add('js');
+  function relatedSections(){
+    const {article}=context;
+    if(!article)return [];
+    const current=pages.find(p=>p.id===article.id);
+    if(!current)return [];
+    const hash=location.hash.slice(1);
+    const point=index.find(r=>r.id===hash)||index.find(r=>r.id===article.id);
+    if(!point)return [];
+    const concepts=searchConcepts.filter(g=>g.some(t=>t.length>1&&point.fold.includes(t)));
+    return index.filter(i=>i.id!==point.id&&i.ai===point.ai&&i.editionUid===point.editionUid)
+      .map(i=>({id:i.id,title:i.title,score:concepts.reduce((n,g)=>n+Number(g.some(t=>t.length>1&&i.fold.includes(t)))+Number(g.some(t=>t.length>1&&i.title.includes(t))),0)}))
+      .filter(i=>i.score).sort((a,b)=>b.score-a.score).slice(0,3);
+  }
+  // Every local writer shares the same expiry and lost-connection signal.
+  async function sessionRequest(url,options){
+    const notify=lost=>window.dispatchEvent(new CustomEvent('letsgal-session',{detail:{lost}}));
+    let r;
+    try{r=await fetch(url,options);}catch(error){notify(true);throw error;}
+    if(r.status===423)notify(false);
+    if([403,410].includes(r.status)||(r.status===409&&(await r.clone().json()).status==='replaced'))notify(true);
+    return r;
+  }
+  let renderIssues=[];
+  function registerSnapshot(value){
+    renderIssues=[];
+    try{return registerLibrary(value);}
+    catch(error){
+      // Broken HTML discovered by the browser must not remove unrelated guides.
+      const accepted=[];
+      for(const row of (Array.isArray(value?.items)?value.items.slice(0,200):[])){
+        try{registerLibrary({...value,items:[...accepted,row]});accepted.push(row);}
+        catch{renderIssues.push({key:row?.package_key||row?.id||'Wiki',version:row?.version,reason:'render'});}
+      }
+      const result=registerLibrary(accepted.length?{...value,items:accepted}:empty);
+      report('已跳过无法显示的资料。请在环境检查中核对。');
+      return result;
+    }finally{window.dispatchEvent(new Event('letsgal-render-check'));}
+  }
+  window.LetsGalWiki=Object.freeze({schema:2,restoreFont,presenting,relatedSections,article:()=>context.article,
+    sessionRequest,renderIssues:()=>renderIssues.slice(),registerSnapshot,register:registerLibrary,preview:(source)=>markdownBody(source,'personal-preview','personal-preview')});document.body.classList.add('js');
   // A tab-local ledger bounds the buttons to this workbench's routes.
   const historyKey='letsgal-wiki-history:'+location.pathname;
   let trail,position=0,reverting=false;
@@ -501,5 +634,7 @@
   $('nav-back').addEventListener('click',()=>{if(position>0)history.back();});
   $('nav-forward').addEventListener('click',()=>{if(position<trail.entries.length-1)history.forward();});
   window.addEventListener('hashchange',navigate);historyButtons();
-  try{registerLibrary(data.library);if(location.hash)requestAnimationFrame(()=>route());}catch(error){registerLibrary({schema:2,kind:'letsgal-wiki-library',items:[]});report('本地资料未加载：'+error.message);}
+  const empty={schema:2,kind:'letsgal-wiki-library',items:[]};
+  registerSnapshot(presenting?empty:data.library);
+  if(location.hash)requestAnimationFrame(()=>route());
 })();

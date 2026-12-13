@@ -2,6 +2,7 @@
   'use strict';
   const $=id=>document.getElementById(id), data=JSON.parse($('wiki-data').textContent);
   const context=data.manager;
+  if(window.LetsGalWiki.presenting)return;
   let connected=Boolean(context), ready=false, items=[], library=data.library, busy=false, loading=null;
   const node=(tag,content,cls)=>{const n=document.createElement(tag);if(content!==undefined)n.textContent=content;if(cls)n.className=cls;return n;};
   const announce=message=>{$('manager-status').textContent=message;};
@@ -18,7 +19,7 @@
     const options={cache:'no-store',headers:{'X-LetsGal-Session':context.token}};
     if(body!==undefined){options.method='POST';options.headers['Content-Type']='application/json';options.body=JSON.stringify(body);}
     let response;
-    try {response=await fetch(context.api+path,options);} catch {throw Error('本机管理连接已断开。请重新运行 Open-Workbench.cmd；当前仍可阅读。');}
+    try {response=await window.LetsGalWiki.sessionRequest(context.api+path,options);} catch {throw Error('本机管理连接已断开。请重新运行 Open-Workbench.cmd；当前仍可阅读。');}
     const result=await response.json();
     if(!response.ok){const error=Error(response.status===409?'状态已被其他页面或工具修改，已刷新，请核对后重新选择。':result.message||'操作未完成。');error.status=response.status;throw error;}
     return result;
@@ -43,7 +44,7 @@
       const states=node('div',undefined,'package-states'),usage=node('div',undefined,'package-state'),displayState=node('div',undefined,'package-state');
       usage.append(node('span','AI 使用','package-state-label'),node('span',p.enabled===null?'尚无管理登记':p.enabled?'AI 已启用':'AI 已暂停','badge'+(p.enabled===false?' paused':'')));
       displayState.append(node('span','Wiki 展示','package-state-label'),node('span',visible?'Wiki 已显示':'Wiki 已隐藏','badge'+(!visible?' muted':'')));
-      if(connected){
+      if(connected&&ready){
         const controls=node('div',undefined,'package-controls');
         const toggle=node('button',p.enabled?'暂停':'启用','package-toggle');toggle.type='button';toggle.disabled=busy||!ready;toggle.setAttribute('aria-label',(p.enabled?'暂停':'启用')+' '+p.title);toggle.dataset.control=p.key+'/enabled';
         toggle.addEventListener('click',()=>save(p,{enabled:!p.enabled}));controls.append(toggle);
@@ -86,7 +87,7 @@
     if(loading)return loading;
     loading=(async()=>{
       const snapshot=await api('/api/snapshot'),catalog=snapshot.catalog,incoming=snapshot.library;
-      window.LetsGalWiki.register(incoming);library=incoming;items=catalog.items;ready=true;render();
+      window.LetsGalWiki.registerSnapshot(incoming);items=catalog.items;ready=true;render();
     })();
     try {await loading;} finally {loading=null;}
   }
@@ -109,7 +110,7 @@
   window.addEventListener('focus',()=>{if(connected&&location.hash==='#packages'&&!busy)refresh();});
   window.addEventListener('letsgal-library-updated',event=>{library=event.detail;if(!connected){items=offlineItems();render();}});
   if(connected){
-    $('load-library').textContent='挂载资料';
+    $('load-library').lastChild.nodeValue='挂载资料';$('load-library').title='挂载资料';
     window.LetsGalMountLibrary=async value=>{
       if(!connected)throw Error('请从 Open-Workbench.cmd 重新打开工作台。');
       const result=await api('/api/wiki/mount',value);
@@ -118,5 +119,6 @@
       return result;
     };
   }
-  items=offlineItems();render();if(connected)refresh();
+  window.addEventListener('letsgal-refresh',()=>{if(location.hash==='#packages')refresh();else ready=false;});
+  items=offlineItems();render();if(connected&&location.hash==='#packages')refresh();
 })();

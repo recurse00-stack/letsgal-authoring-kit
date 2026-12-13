@@ -1,5 +1,5 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="LetsGal · 技能导入" Width="830" Height="805" MinWidth="680" MinHeight="560" WindowStartupLocation="CenterScreen"
+        Title="LetsGal 创作工作台 · 安装与接入" Width="830" Height="805" MinWidth="680" MinHeight="560" WindowStartupLocation="CenterScreen"
         Background="#F3F6FA" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#18273B">
   <Window.Resources>
     <Style TargetType="Button"><Setter Property="Padding" Value="16,9"/><Setter Property="Margin" Value="0,0,8,0"/><Setter Property="Cursor" Value="Hand"/></Style>
@@ -21,8 +21,12 @@
     <ScrollViewer Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <StackPanel Margin="0,0,6,0">
         <StackPanel Margin="0,0,0,20">
-      <TextBlock Text="LETSGAL  /  COMMUNITY SKILL" FontSize="12" FontWeight="SemiBold" Foreground="#506982"/>
-      <TextBlock Text="把制作技能导入你的 AI" FontSize="27" FontWeight="SemiBold" Margin="0,8,0,7"/>
+      <DockPanel LastChildFill="True">
+      <Image Name="BrandIcon" Width="54" Height="54" Margin="0,0,14,0" VerticalAlignment="Center"/>
+      <StackPanel>
+      <TextBlock Text="LETSGAL  /  AUTHORING KIT" FontSize="12" FontWeight="SemiBold" Foreground="#506982"/>
+      <TextBlock Text="安装工作台并接入 AI" FontSize="27" FontWeight="SemiBold" Margin="0,8,0,7"/>
+      </StackPanel></DockPanel>
       <TextBlock Text="按目标工程选择正式版或 Beta，再选择 Agent；导入后调用 letsgal-authoring。" Foreground="#506177"/>
       <Border Background="#FFF2DE" BorderBrush="#C98D29" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,12,0,0">
         <StackPanel>
@@ -69,6 +73,7 @@
                 <TextBlock Name="PathNote" Foreground="#506177" FontSize="12" Margin="0,8,0,0"/>
               </StackPanel>
             </Border>
+            <CheckBox Name="AddDesktop" Content="在桌面创建「LetsGal 创作工作台」快捷方式" IsChecked="True" Margin="0,15,0,0" VerticalContentAlignment="Center"/>
             <TextBlock Text="建议启用前停用其他同类 LetsGal／引擎创作 Skill，保留原文件与特调，避免重复调度和额外上下文开销。安装器不会自动停用它们。" Foreground="#506177" FontSize="12" Margin="0,12,0,0"/>
             <TextBlock Text="导入内容：所选通道的制作流程、资料与 JSON 指南、内容授权和可恢复保护。" Foreground="#506177" FontSize="12" Margin="0,12,0,0"/>
             <Border Background="#F6F8FA" CornerRadius="7" Padding="13" Margin="0,14,0,0">

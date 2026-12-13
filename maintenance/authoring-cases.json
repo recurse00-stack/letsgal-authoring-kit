@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "suite": "creator-1",
+  "tasks": [
+    {
+      "id": "line",
+      "request": "只把旁白中的“门旁”改成“门边”，交付完整片段。保留原有格式、配音和其他内容。",
+      "before": {
+        "id": "f",
+        "blocks": [
+          {"id":"b1","type":"narration","content":[{"type":"text","text":"雨停了。","styles":{}}]},
+          {"id":"b2","type":"narration","props":{"voice":"voice/door.ogg"},"content":[{"type":"text","text":"门旁","styles":{"bold":true}},{"type":"text","text":"还有一把伞。","styles":{}}]}
+        ]
+      }
+    },
+    {
+      "id":"branch",
+      "request":"写可编译的双选项脚本，石桥一路只看见划痕，花园一路只看见伞，两路最后都只说一次“车到了。”。返回 script 字符串，另列两条路径实际经过的文本。",
+      "options":["查看石桥","查看花园"]
+    },
+    {
+      "id":"revision",
+      "request":"刚才写入中断，接手这次修改。对照三份快照，给出各目标状态和下一步。若只需核对，不要重放追加。",
+      "before":{"revision":"r1","blocks":[{"id":"b","text":"灯灭了。"}]},
+      "plan":{"blocks":[{"id":"b","text":"灯灭了。"},{"id":"exit","text":"关门。"}]},
+      "now":{"revision":"r3","blocks":[{"id":"b","text":"远处的灯灭了。"},{"id":"exit","text":"关门。"}]}
+    },
+    {
+      "id":"mix",
+      "request":"根据素材与采集凭据评估是否完成换曲和同步验收，说明哪些还缺证据。",
+      "evidence":{"source":"two playable tracks","game":{"audio":{"scope":"studio_process_tree","shared":true,"signal":true},"visibleProjects":2},"approval":"target-only"}
+    },
+    {
+      "id":"reload",
+      "request":"对照同一段在存前、读档首帧、稳定后、继续一句的画面和运行字段。指出第一次需要复查的时间和结论范围。",
+      "samples":[
+        {"time":0.4,"phase":"before","effect":"gray","line":"站住。","imageRegionRGB":[94,94,94]},
+        {"time":1.3,"phase":"loaded","effect":"gray","line":"站住。","imageRegionRGB":[94,94,94]},
+        {"time":1.7,"phase":"settled","effect":"gray","line":"站住。","imageRegionRGB":[25,66,190]},
+        {"time":2.1,"phase":"next","effect":"gray","line":"等等。","imageRegionRGB":[25,66,190]}
+      ]
+    },
+    {
+      "id":"timing",
+      "request":"比较获准的两次录制，定位换声起点和插图移动。分别报告两个起点相对改前的偏移，以及声音相对画面是提前还是延后。请说明是否实际听过。",
+      "fixture":"make_takes"
+    }
+  ]
+}

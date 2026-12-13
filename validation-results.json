@@ -1,55 +1,60 @@
 {
-  "version": "3.5.2",
-  "revision": "20261212-authoring352",
-  "status": "RELEASE_BUILD_VERIFIED",
+  "version": "3.5.3",
+  "revision": "20261213-authoring353",
+  "status": "RELEASE",
   "channels": {
-    "stable": "3.5.2",
-    "beta": "2.9.3"
+    "stable": "3.5.3",
+    "beta": "2.9.4"
   },
   "channel_revisions": {
-    "stable": "20261212-authoring352",
-    "beta": "20261212-authoring352"
+    "stable": "20261213-authoring353",
+    "beta": "20261213-authoring353"
   },
+  "baseline": "3.5.2",
+  "scope": "Automated groups and historical development measurements are documented separately in VALIDATION.md. See the release verification attachment for package checks.",
   "checks": {
-    "authoring_cli": 40,
-    "version_routing": 156,
-    "wiki_contracts_browser": 76,
-    "workflow_cli_and_browser": 108,
-    "channel_installation": 30,
-    "personal": 61,
-    "package_contracts": 28,
-    "package_browser": 18,
-    "preference_upgrade": 36,
-    "recovery": 10,
-    "installer_and_static": 47,
-    "review": 23,
-    "notices": 18,
-    "operands": 21,
-    "reference": 20
+    "wiki": 77,
+    "workflow": 113,
+    "personal": 64,
+    "package": 46,
+    "channel": 32,
+    "user_area": 36,
+    "checks": 47,
+    "version": 156,
+    "reference": 20,
+    "authoring": 40,
+    "notice": 18,
+    "recovery": 11,
+    "operand": 21,
+    "review": 23
   },
-  "baseline": "3.5.1 / 20261204-authoring351",
-  "runtime_evidence": "Offline workflow only. For earlier Studio tests see HOST-VALIDATION.md.",
-  "scope": "Windows offline exercises, isolated browser and installer tests. Counts include related checks across suites. No model benchmark or live Studio session.",
-  "sample": {
-    "prior_core_bookmarks": 224,
-    "previous_entry_links_retained": {
-      "stable": 26,
-      "beta": 23
-    },
-    "local_markdown_targets": 471,
-    "source_and_media": "Existing 3.5.0 test chapter and media. Static scope includes warnings and unchecked blocks.",
-    "native_chapter": {
-      "errors": 0,
-      "warnings": 25,
-      "unchecked_blocks": 4
-    },
-    "generated_scene": {
-      "blocks": 19,
-      "assets": 3,
-      "errors": 0,
-      "warnings": 7,
-      "unchecked_blocks": 0
-    }
+  "specialized": {
+    "av": 35,
+    "continuity": 52,
+    "visual": 74,
+    "workbench": 100
   },
-  "upgrade_from": "3.5.1"
+  "creator_trials": {
+    "scope": "same session model, one independent run per kit, fixed synthetic exercises and Studio script validation. Development builds, no speed or quality claim.",
+    "trials": [
+      {
+        "kit": "3.5.2",
+        "passed": 6,
+        "total": 6,
+        "av_passed": 3,
+        "mis_edits": 0,
+        "calls": 21
+      },
+      {
+        "kit": "3.5.3",
+        "passed": 6,
+        "total": 6,
+        "av_passed": 3,
+        "mis_edits": 0,
+        "calls": 24
+      }
+    ]
+  },
+  "runtime_evidence": "Windows Studio 3.5.0, readback, validation, dry runs, prior recorded evidence. No new live playback, standalone Player or completed export.",
+  "checks_revision": "20261213-353-preview.2"
 }

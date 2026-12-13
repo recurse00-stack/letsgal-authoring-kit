@@ -1,6 +1,6 @@
 # LetsGal 创作 Wiki 工作台
 
-**3.5.2 / 20261212-authoring352**。Stable 载荷 3.5.2 面向 Studio 3.5 正式系列，兼容 3.0 正式系列；Beta 载荷 2.9.3 面向 2.9 Beta，保留 2.8 Beta 兼容路线。前两位随主要目标系列，第三位由本项目用于修订。本包帮助 AI 按任务制作并核对工程；Skill 安装不包含引擎或 MCP。
+**3.5.3 / 20261213-authoring353**。Stable 载荷 3.5.3 面向 Studio 3.5 正式系列，兼容 3.0 正式系列；Beta 载荷 2.9.4 面向 2.9 Beta，保留 2.8 Beta 兼容路线。前两位随主要目标系列，第三位由本项目用于修订。本包帮助 AI 按任务制作并核对工程；Skill 安装不包含引擎或 MCP。
 
 ## 总工作台与资料空间
 
@@ -12,9 +12,15 @@
 
 阅读选版只改变当前页面；AI 实际使用的版本、启停与暂停展示由包管理保存。插件和私人资料按[接入说明](docs/wiki/10-workbench-interface.md)汇入自己的工作台，公共包只带通用正文与空白个人包模板。个人包的填写、保存和优先关系见[个人资料](docs/wiki/06-personal.md)。
 
+## 从上次的进度继续
+
+右上角打开“我的工作台”。阅读时可以收藏本节，首页的“继续阅读”会回到上次进度。要留下一条需求，点“存为本机草稿”。再次复用时先核对目标和权限。需要给别人看页面时，在首页点“公开展示”，只分享新开的展示页。具体用法见[阅读、挂载与迁移](docs/wiki/10-workbench-interface.md#我的工作台)。
+
 ## 快速开始
 
-完整解压后运行 Install.cmd，选择通道和实际 Agent 目录，检查安装；打开 AI 新会话，要求它实际读取 letsgal-authoring 并报告路径、修订和通道。连接目标工程后，从一次局部改句开始。详细步骤见[入门](docs/wiki/01-start.md)。具备 Python 3.10+ 时，安装器会生成用户区 `workbench/MANUAL.html`，此后安装符合协议的附属包会自动接入。
+[复制给 Codex 的提示词](docs/wiki/01-start.md#交给-codex-安装和试用)，让它完成安装、连接和第一次只读试用。也可以按下面的步骤手动操作。
+
+Windows x64 完整版解压后，双击“打开工作台.cmd”。只想阅读时也可打开“离线阅读.html”。要接入 AI，点“安装或更新 Skill.cmd”（源码包用 Install.cmd），选择通道和实际 Agent 目录，检查安装；打开 AI 新会话，要求它实际读取 letsgal-authoring 并报告路径、修订和通道。连接目标工程后，从一次局部改句开始。详细步骤见[入门](docs/wiki/01-start.md)。使用自带运行库或 Python 3.10+ 时，安装器会生成用户区 `workbench/MANUAL.html`，此后安装符合协议的附属包会自动接入。
 
 先备份作品并限制 AI 可写范围。Skill 备份与作品备份不同；见[风险说明](RISK-NOTICE.md)。当前版本与旧版资料在[历史发行](https://github.com/recurse00-stack/letsgal-authoring-kit/releases)。
 

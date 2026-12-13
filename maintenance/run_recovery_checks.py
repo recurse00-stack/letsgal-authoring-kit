@@ -63,7 +63,11 @@ def main():
     record('leftover staging does not overwrite valid target', code == 0 and snapshot(target) == before)
     record('leftover staging remains available for inspection', snapshot(orphan) == orphan_before)
     user_after = snapshot(area)
-    record('reinstall retains preferences and plugin bytes', all(user_after.get(k) == v for k,v in user_before.items() if k not in ('installer-state.json','workbench/MANUAL.html')))
+    cache=area/'workbench/page-cache.json'
+    changed={k for k,v in user_before.items() if user_after.get(k)!=v}
+    record('reinstall retains preferences and plugin bytes', changed <= {'installer-state.json','workbench/MANUAL.html','workbench/page-cache.json'})
+    record('page cache matches exactly the refreshed output', cache.read_bytes()==expected[cache] and
+           json.loads(cache.read_bytes())['output']==hashlib.sha256(expected_page).hexdigest())
     record('reinstall refreshes exactly the derived Wiki', page.read_bytes()==expected_page)
     record('prior derived Wiki retained for recovery', any(
         hashlib.sha256(p.read_bytes()).hexdigest()==user_before['workbench/MANUAL.html']

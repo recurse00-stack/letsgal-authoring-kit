@@ -1,0 +1,156 @@
+/* The sky changes, the horizon and the text stay put. */
+#hero {
+  --dusk0:#233678; --dusk1:#6860a8; --dusk2:#df8292; --dusk3:#ffa279; --dusk4:#fff0a2; --dusk5:#9b7091;
+  --haze0:#101f40; --haze1:#172948; --haze2:#1a2852; --haze3:#182d57; --haze4:#262a54;
+  --sky-ink:#ffdbaf; --sun:#fffbd3; --mist:#fff3cc; --mist-density:.28; --star-opacity:.83;
+  --star-glow:0; --day-opacity:1; --wisps:.64; --aurora:0px;
+}
+#hero[data-scene=dawn] {
+  --dusk0:#346290; --dusk1:#6fb6ce; --dusk2:#afe0e5; --dusk3:#ffdcc4; --dusk4:#fff1be; --dusk5:#e5bca1;
+  --tide0:#ffe4b8; --tide1:#e4bca2; --tide2:#76a8b6; --tide3:#275888;
+  --haze0:#132c4a; --haze1:#183c59; --haze2:#205273; --haze3:#316486; --haze4:#5088a9;
+  --aureole0:#fffecd; --aureole1:#ffecbc; --aureole2:#ffca94; --aureole3:#ffdc9a;
+  --range-a:#d69889; --range-b:#8f8ca3; --range-c:#566887; --town:#345571; --town2:#57718a;
+  --pine-a:#142c45; --pine-b:#19394b; --pine-c:#163550; --shore:#213d54; --gull:#274769;
+  --rim:#fffacd; --cloud:#78a1ba; --lining:#ffe4bb; --veil:#fff3df; --streak:#e7ecf0;
+  --surf-a:#fdd8c4; --surf-b:#b3e4ec; --surf-c:#feeac7; --foam:#fffdd0;
+  --sky-ink:#b9f1e8; --sun:#fffdeb; --star-opacity:.18; --mist-density:.54; --wisps:.92;
+}
+#hero[data-scene=night] {
+  --dusk0:#080f35; --dusk1:#18265c; --dusk2:#304782; --dusk3:#5e6bb1; --dusk4:#dd9cbc; --dusk5:#895e9f;
+  --tide0:#9f91d0; --tide1:#5759a0; --tide2:#344785; --tide3:#142958;
+  --haze0:#0d1736; --haze1:#0f1a3e; --haze2:#162053; --haze3:#1d2751; --haze4:#412063;
+  --aureole0:#d8f2ff; --aureole1:#8ccdf9; --aureole2:#7281eb; --aureole3:#7b82f3;
+  --range-a:#65568f; --range-b:#373967; --range-c:#282b58; --town:#252951; --town2:#35365b;
+  --pine-a:#080f27; --pine-b:#121631; --pine-c:#0c152f; --shore:#111633;
+  --rim:#8884cb; --cloud:#262f65; --lining:#6764ac; --veil:#6d7cb9; --streak:#3d548b;
+  --surf-a:#97bfff; --surf-b:#8089c6; --surf-c:#818de7; --foam:#bdedff;
+  --rail-water0:#abdfff; --rail-water1:#5589c8; --sky-ink:#bfdfff;
+  --mist:#dbbfe1; --mist-density:.18; --wisps:.28; --aurora:-70px;
+  --star-glow:1; --day-opacity:0; --star-opacity:1;
+}
+#hero .eyebrow{color:var(--sky-ink)}
+#hero .vista{width:100%;left:0}
+.rail-halo{transform:translateY(var(--aurora))}
+.rail-sun{fill:var(--sun);opacity:var(--day-opacity)}
+.rail-gulls{opacity:var(--day-opacity)}
+.rail-midnight{opacity:var(--star-glow)}
+.rail-sky-stars{opacity:var(--star-opacity)}
+.rail-meteor{opacity:0}
+.rail-mist{fill:var(--mist);opacity:var(--mist-density)}
+.rail-wisps{opacity:var(--wisps)}
+.rail-mirror{opacity:.7}
+.rail-mirror,.rail-coaches{transform:translateX(0)}
+.rail-coaches .rail-window{opacity:1}
+#hero .scenery{
+  position:absolute;bottom:13px;right:15px;display:flex;align-items:center;
+  color:#fff;background:#0b1931bc;border:1px solid #d2e7ff46;border-radius:30px;
+  box-shadow:0 2px 9px #0a12241c;overflow:hidden;backdrop-filter:blur(7px)
+}
+.scenery button,#scene-panel button{
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:inherit;border:0;background:transparent;padding:0;line-height:1.4
+}
+.scenery button{gap:6px;min-height:32px;font-size:12px;letter-spacing:.06em}
+.scenery button:focus-visible{outline:2px solid #ffeeac;outline-offset:-3px;border-radius:20px}
+.scenery button:hover,.scenery button[aria-expanded=true]{background:#f4f8ff29}
+.scenery svg,#scene-panel svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#scene-open{padding:0 8px 0 12px}
+#scene-open svg:first-child{color:var(--sky-ink)}
+#scene-open svg:first-child path{display:none}
+#hero[data-scene=dawn] .icon-dawn,#hero[data-scene=dusk] .icon-dusk,#hero[data-scene=night] .icon-night{display:inline}
+#scene-open .scene-chevron{width:13px}
+#scene-replay{width:35px;border-left:1px solid #e3efff36;padding-right:2px}
+#scene-replay svg{width:15px;height:15px}
+#scene-panel{
+ position:fixed;z-index:55;width:min(300px,calc(100vw - 24px));padding:13px 15px 14px;
+ max-height:calc(100dvh - 22px);overflow:auto;overscroll-behavior:contain;
+ border-radius:16px;background:#fff;color:var(--ink);border:1px solid #dfe6f2;
+ box-shadow:0 12px 42px #0c183329,0 2px 8px #0c183309;font-size:13px
+}
+.scene-head,.scene-settings,.scene-choices .scene-auto{display:flex;align-items:center;justify-content:space-between}
+.scene-head{margin:0 0 9px 2px;font-size:15px}
+#scene-close{color:#576786;aspect-ratio:1;width:27px;border-radius:7px}
+#scene-close:hover{background:var(--soft)}
+.scene-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#scene-panel .scene-choices button{
+ font:inherit;display:flex;flex-direction:column;gap:4px;color:#485979;
+ border-radius:10px;border:1px solid #e0e6f0;padding:4px 4px 5px
+}
+#scene-panel button.scene-auto{grid-column:1/-1;flex-direction:row;justify-content:flex-start;padding:9px;gap:7px}
+#scene-current{margin-left:auto;font-size:12px}
+#scene-panel .scene-choices button:hover{border-color:#8595d2}
+#scene-panel .scene-choices button[aria-pressed=true]{color:#284fa5;background:#eff4ff;border-color:#5a79d8;box-shadow:0 0 0 .4px #5a79d8}
+.scene-thumb{display:block;width:100%;height:37px;overflow:hidden;position:relative;border-radius:6px;background:radial-gradient(circle at 66% 66%,#ffffdd 0 10%,transparent 11%),linear-gradient(#61add0,#bce6ed 45%,#f9cdab 76%,#627f9b)}
+[data-choice=dusk] .scene-thumb{background:radial-gradient(circle at 66% 66%,#fff3af 0 11%,transparent 12%),linear-gradient(#4b478a,#d98193 45%,#ffbd76 76%,#766293)}
+[data-choice=night] .scene-thumb{background:radial-gradient(circle at 65% 37%,#d9eeff 0 9%,transparent 10%),radial-gradient(circle at 40% 22%,white 1%,transparent 2%),radial-gradient(circle at 28% 44%,white 1%,transparent 2%),linear-gradient(#10173f,#4258a2 55%,#9282bd 76%,#334270)}
+.scene-thumb:before,.scene-thumb:after{content:"";position:absolute;inset:0;background:#182644;clip-path:polygon(0 26%,35% 87%,56% 100%,0 100%,100% 100%,100% 23%,80% 89%,65% 100%,0 100%)}
+.scene-thumb:after{clip-path:none;top:74%;height:3px;box-shadow:0 1px 1px #19274733}
+.scene-settings{margin-top:14px;border-top:1px solid var(--line);padding:13px 2px 0}
+.scene-settings label{cursor:pointer}
+#scene-panel #scene-motion{background:#a5b0c5;height:22px;width:38px;border-radius:16px;justify-content:flex-start;padding:3px}
+#scene-panel #scene-motion[aria-checked=true]{background:#3d5ab6;justify-content:flex-end}
+#scene-motion:before{content:"";width:16px;height:16px;border-radius:50%;background:white;box-shadow:0 1px 3px #111b4133}
+#scene-motion:disabled{opacity:.6;cursor:default}
+#scene-message:not(:empty){margin:9px 2px 0;color:#576786;line-height:1.6;font-size:12px}
+.rail-foot {grid-template-columns:auto auto;margin-inline:0;gap:4px;justify-content:space-between}
+.rail-foot .local-badge,.rail-foot b{white-space:nowrap}
+@media(max-width:760px){
+ #hero{min-height:166px}
+ #hero .vista{left:auto;right:-6%;width:132%;mask-image:linear-gradient(90deg,transparent 15%,black 68%)}
+ #hero .hero-copy{text-shadow:0 2px 5px #122244}
+}
+@media(max-width:600px){
+ #hero{min-height:168px;align-items:flex-start}
+ #hero .vista{right:-13%;width:165%;mask-image:linear-gradient(90deg,transparent 34%,#000 76%)}
+ #hero .scenery{bottom:9px;right:10px}
+ #hero .hero-copy{max-width:85%}
+ #hero:after{background:linear-gradient(90deg,#142344b0,transparent 80%)}
+}
+@media(max-width:410px){
+ #hero .vista{width:208%;right:clamp(-136px,calc(65% - 326px),-76px)}
+ #hero .scenery{right:auto;left:15px;bottom:11px}
+ #hero h1{font-size:24px;margin-block:5px}
+ #hero .workspace-count{letter-spacing:0}
+}
+@keyframes arrival {
+ from{transform:translateX(384px)}
+ to{transform:translateX(0)}
+}
+@keyframes headlight{
+ 0%{opacity:.24;transform:translateY(14px)}
+ 68%,100%{opacity:1;transform:translateY(0)}
+}
+@keyframes illuminate{from{opacity:.04}to{opacity:1}}
+@keyframes meteor{
+ 0%{opacity:0;transform:translate(-110px,42px)}
+ 21%{opacity:.93}
+ 70%{opacity:.9}
+ 100%{opacity:0;transform:translate(52px,-20px)}
+}
+@keyframes wash{0%{opacity:.32;transform:translateX(-5px)}100%{opacity:1;transform:translateX(6px)}}
+@keyframes cloud-shift{from{transform:translateX(-12px)}to{transform:translateX(23px)}}
+@keyframes sea-breeze{from{transform:translate(-5px,-1px)}to{transform:translate(5px,2px)}}
+@keyframes twinkle{from{opacity:.47}to{opacity:.97}}
+@keyframes rail-enter{from{opacity:.74;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media screen and (prefers-reduced-motion:no-preference){
+ body[data-motion=on] .vista :is(stop,.rail-sun,.rail-gulls,.rail-midnight,.rail-sky-stars,.rail-ridges path,.rail-shore path,.rail-surf path,.rail-clouds path,.rail-mist){transition:opacity .7s,stop-color .82s,fill .78s,stroke .78s}
+ body[data-motion=on] .rail-halo{transition:transform .82s}
+ body[data-motion=on] #hero.arriving .rail-train{animation:arrival 1.86s cubic-bezier(.22,.5,.36,1) both}
+ body[data-motion=on] #hero.arriving .rail-light{animation:headlight 1.67s ease-out both}
+ body[data-motion=on] #hero.arriving .rail-window{animation:illuminate .22s ease-out calc(.21s + var(--n) * 39ms) both}
+ body[data-motion=on] #hero.arriving .rail-meteor{animation:meteor 1s .38s ease-out both}
+ body[data-motion=on] :is(.rail-surf,.rail-ripple){animation:wash 3.3s ease-in-out infinite alternate}
+ body[data-motion=on] .surf-1{animation-duration:4.7s;animation-delay:-2s}
+ body[data-motion=on] .surf-2{animation-duration:3.9s;animation-delay:-3s}
+ body[data-motion=on] .surf-3{animation-duration:5.6s;animation-delay:-4s}
+ body[data-motion=on] .rail-clouds{animation:cloud-shift 27s ease-in-out infinite alternate}
+ body[data-motion=on] .rail-wisps{animation:cloud-shift 21s -8s ease-in-out infinite alternate-reverse}
+ body[data-motion=on] .rail-gulls{animation:sea-breeze 6s ease-in-out infinite alternate}
+ body[data-motion=on] .rail-sparks{animation:twinkle 2.8s ease-in-out infinite alternate}
+ body[data-motion=on] #hero.away .vista *{animation-play-state:paused!important}
+ body[data-motion=on] .rail-enter{animation:rail-enter .19s ease-out}
+}
+body[data-motion=off] *{transition:none!important;animation:none!important}
+body[data-motion=off] :is(.module-card,.space-card,.guide-doc):hover{transform:none}
+@media print{#scene-panel,.scenery{display:none!important}}

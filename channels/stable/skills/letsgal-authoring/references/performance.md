@@ -1,5 +1,7 @@
 # 演出段
 
+制作或优化后按[预览采集与复验](preview-review.md)看实际过渡、听实际混音。只核已有材料不连接工程。
+
 本页处理时间轴；角色／媒体见[舞台](stage-and-assets.md)，运行入口见[预览](preview-and-build.md)。
 
 ## 编排与写入
