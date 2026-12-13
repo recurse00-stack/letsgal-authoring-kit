@@ -42,6 +42,12 @@ function Click-And-Wait($Button) {
 try {
     $script:window.Show()
     Pump
+    Record 'Matching desktop and installer icon' ($script:window.Icon.PixelWidth -eq 256 -and $script:ui.BrandIcon.Source -eq $script:window.Icon)
+    $portable = Test-Path -LiteralPath (Join-Path (Split-Path $PSScriptRoot -Parent) 'Runtime\pythonw.exe')
+    if ($portable) {
+        Record 'Desktop entry is opt-out' ($script:ui.AddDesktop.IsVisible -and $script:ui.AddDesktop.IsChecked)
+        [void][IO.Directory]::CreateDirectory((Join-Path $fixtureHome 'Desktop'))
+    }
     Record 'fresh GUI requires explicit channel' (-not $script:ui.ImportButton.IsEnabled -and $script:ui.ChannelBox.SelectedIndex -eq 0)
     $script:ui.ChannelBox.SelectedIndex = 1
     Record 'Stable selection enables import and displays channel' ($script:ui.ImportButton.IsEnabled -and $script:ui.VersionText.Text.Contains('正式版'))
@@ -72,6 +78,9 @@ try {
     $script:ui.ScopeBox.SelectedIndex = 0
     Click-And-Wait $script:ui.ImportButton
     Record 'GUI import launches hidden child and completes' ($script:ui.ResultTitle.Text -eq '导入完成' -and (Test-Path -LiteralPath (Join-Path $fixtureDsh 'skills/letsgal-authoring/SKILL.md')))
+    if ($portable) {
+        Record 'Desktop icon created under alternate home' (Test-Path -LiteralPath (Join-Path $fixtureHome 'Desktop\LetsGal 创作工作台.lnk') -PathType Leaf)
+    }
     Record 'Success offers correct verification prompt' ($script:ui.CopyButton.Visibility -eq 'Visible' -and $script:prompt.Contains($script:destination.Target))
     Record 'GUI separates actual preference and plugin paths' ($script:ui.ProfileText.Text.Contains((Join-Path $fixtureHome '.letsgal-authoring/preferences/user.md')) -and $script:ui.PluginsText.Text.Contains((Join-Path $fixtureHome '.letsgal-authoring/plugins')))
     Capture 'after-import.png'
@@ -90,6 +99,10 @@ try {
     Click-And-Wait $script:ui.CheckButton
     Record 'GUI read-only check completes' ($script:ui.ResultTitle.Text -eq '安装文件校验通过')
     $stateFile=Join-Path $fixtureHome '.letsgal-authoring/installer-state.json'
+    # A repeat with identical choices must not write. Force a real update in this fixture before taking the lock.
+    $oldChoices = [IO.File]::ReadAllText($stateFile) | ConvertFrom-Json
+    $oldChoices.Channel = 'stable'
+    [IO.File]::WriteAllText($stateFile,($oldChoices | ConvertTo-Json -Depth 8),(New-Object Text.UTF8Encoding($false)))
     $stateBefore=[IO.File]::ReadAllText($stateFile)
     $heldState=[IO.File]::Open($stateFile,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
     try {

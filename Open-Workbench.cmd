@@ -1,15 +1,27 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
+set "entry=%~dp0maintenance\portable.py"
+set "runtime=%~dp0Runtime"
 if exist "%~dp0workbench_server.py" (
-  python -B -X utf8 "%~dp0workbench_server.py" --user-area "%~dp0.."
-) else (
-  python -B -X utf8 "%~dp0maintenance\workbench_runtime.py" setup --source "%~dp0." --user-area "%USERPROFILE%\.letsgal-authoring"
-  if errorlevel 1 goto failed
-  python -B -X utf8 "%USERPROFILE%\.letsgal-authoring\workbench\workbench_server.py" --user-area "%USERPROFILE%\.letsgal-authoring"
+  set "entry=%~dp0portable.py"
+  set "runtime=%~dp0Runtime-31411-a1"
 )
-if errorlevel 1 goto failed
-exit /b 0
-:failed
-echo Workbench could not start. Python 3.10+ is required. Details are shown above.
-pause
-exit /b 1
+if exist "%~dp0workbench\current\edition.json" (
+  set "entry=%~dp0workbench\current\portable.py"
+  set "runtime=%~dp0workbench\Runtime-31411-a1"
+)
+if exist "%~dp0current\edition.json" (
+  set "entry=%~dp0current\portable.py"
+  set "runtime=%~dp0Runtime-31411-a1"
+)
+if exist "%~dp0edition.json" set "runtime=%~dp0..\Runtime-31411-a1"
+if exist "%runtime%\pythonw.exe" (
+  start "" "%runtime%\pythonw.exe" -B -X utf8 "%entry%"
+  exit /b
+)
+python -B -X utf8 "%entry%"
+if errorlevel 1 (
+  echo Workbench unavailable. Open MANUAL.html or use the complete Windows kit.
+  pause
+  exit /b 1
+)

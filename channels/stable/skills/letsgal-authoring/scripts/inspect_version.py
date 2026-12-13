@@ -16,6 +16,9 @@ import subprocess
 
 import sys
 
+sys.dont_write_bytecode = True
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_project import safe_path
 
 VERSION = re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?')
@@ -74,7 +77,7 @@ def file_version(exe):
 
     result = subprocess.run(['powershell.exe','-NoLogo','-NoProfile','-NonInteractive','-Command',command],
 
-                            env=env, capture_output=True, timeout=15)
+                            env=env, capture_output=True, timeout=15, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
     if result.returncode:
 

@@ -11,7 +11,7 @@ function Assert-OptionalFile([string]$Path) {
 }
 function Read-InstallerChoices([string]$Path) {
     Assert-OptionalFile $Path
-    $choices = @{Harness=$null;Scope=$null;Channel=$null;ProjectPath=$null;SkillsDirectory=$null;DshHome=$null}
+    $choices = @{Harness=$null;Scope=$null;Channel=$null;ProjectPath=$null;SkillsDirectory=$null;DshHome=$null;DesktopShortcut=$null}
     if (Test-Path -LiteralPath $Path -PathType Leaf) {
         try {
             $saved = [IO.File]::ReadAllText($Path) | ConvertFrom-Json

@@ -1,5 +1,6 @@
 """Build the complete offline Wiki from Markdown. Requires Python Markdown."""
 import argparse
+import base64
 import html
 from html.parser import HTMLParser
 import json
@@ -73,15 +74,17 @@ def render(root=ROOT, library=None, local=False):
     def combine(*files):
         return '\n'.join((root/'maintenance'/name).read_text('utf-8') for name in files)
     substitutions={
-        'CSS': combine('wiki.css', 'wiki-manager.css', 'wiki-workbench.css'),
+        'CSS': combine('wiki.css', 'wiki-manager.css', 'wiki-workbench.css', 'wiki-vista.css', 'wiki-local.css'),
+        'VISTA': combine('wiki-vista.svg'),
+        'BRAND': 'data:image/svg+xml;base64,'+base64.b64encode(combine('authoring.svg').encode('utf-8')).decode('ascii'),
         'SCRIPT': combine('vendor/marked/marked.umd.js', 'wiki.js', 'wiki-tasks.js',
-                          'wiki-manager.js', 'wiki-personal.js'),
+                          'wiki-manager.js', 'wiki-personal.js', 'wiki-vista.js', 'wiki-local.js'),
         'ARTICLES': ''.join(articles),
         'DATA': json_script(data),
         'VERSION': html.escape(bundle['version']),
         'REVISION': html.escape(bundle['revision'])
     }
-    output=re.sub(r'@@(CSS|SCRIPT|ARTICLES|DATA|VERSION|REVISION)@@',lambda m:substitutions[m[1]],output)
+    output=re.sub(r'@@(CSS|SCRIPT|ARTICLES|DATA|VERSION|REVISION|VISTA|BRAND)@@',lambda m:substitutions[m[1]],output)
     scan=Inspect(output)
     assert len(scan.ids)==len(set(scan.ids)), 'Duplicate HTML anchor'
     for link in scan.links:

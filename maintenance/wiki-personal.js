@@ -24,7 +24,7 @@
   async function api(path,body){
     const options={cache:'no-store',headers:{'X-LetsGal-Session':manager.token}};
     if(body!==undefined){options.method='POST';options.headers['Content-Type']='application/json';options.body=JSON.stringify(body);}
-    const response=await fetch(manager.api+path,options),value=await response.json();
+    const response=await window.LetsGalWiki.sessionRequest(manager.api+path,options),value=await response.json();
     if(!response.ok){const error=Error(value.message||'操作未完成');error.status=response.status;throw error;}
     return value;
   }
@@ -78,7 +78,7 @@
       const result=await api('/api/personal/save',{document:key,content,expected:saved.fingerprint});
       if(result.document.content!==content)throw Error('保存读回与草稿不同');
       accept(result.document);status(result.write.status==='verified-unchanged'?'内容未变，已核对。':'已保存并读回。');
-      try{const incoming=await api('/api/library');window.LetsGalWiki.register(incoming);}catch{status('正文已保存并读回。页面索引尚未刷新，可稍后重新打开工作台。');}
+      try{const incoming=await api('/api/library');window.LetsGalWiki.registerSnapshot(incoming);}catch{status('正文已保存并读回。页面索引尚未刷新，可稍后重新打开工作台。');}
     }catch(error){
       try{
         const current=await api('/api/personal/'+key);

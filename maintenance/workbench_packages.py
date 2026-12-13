@@ -74,58 +74,15 @@ def validate_adapter(area, value):
     return key
 
 
-def records(area, overrides=None):
-    """Return one authority per package. Read metadata only, including paused packages."""
-    area = w.ordinary(area)
-    result = {}
-    addons = w.relative(area, 'addons')
-    if addons.exists():
-        for folder in sorted(addons.iterdir()):
-            w.ordinary(folder)
-            if not folder.is_dir() or not (folder / 'state.json').exists():
-                continue
-            path, value = w.load_state(area, folder.name)
-            key = identity('addon', folder.name)
-            if overrides and key in overrides:
-                value = overrides[key]
-            check_settings(value, 'addon')
-            result[key] = (path, value, False)
-    adapters = w.relative(area, 'workbench/packages')
-    if adapters.exists():
-        for kind_dir in sorted(adapters.iterdir()):
-            w.ordinary(kind_dir)
-            if not kind_dir.is_dir() or kind_dir.name not in KINDS:
-                continue
-            for folder in sorted(kind_dir.iterdir()):
-                w.ordinary(folder)
-                if not folder.is_dir() or not (folder / 'state.json').exists():
-                    continue
-                key = identity(kind_dir.name, folder.name)
-                path = adapter_path(area, key)
-                value = overrides[key] if overrides and key in overrides else w.read_json(path)
-                if validate_adapter(area, value) != key or key in result:
-                    raise ValueError('Duplicate or conflicting package registration: ' + key)
-                result[key] = (path, value, True)
-    if overrides:
-        for key, value in overrides.items():
-            if key == personal.KEY:
-                continue  # The built-in user-owned package has its own state contract.
-            if key not in result:
-                if value.get('kind') == 'letsgal-package-state':
-                    validate_adapter(area, value)
-                    result[key] = (adapter_path(area, key), value, True)
-                else:
-                    kind, package_id = split_key(key)
-                    if kind != 'addon':
-                        raise ValueError('Invalid native package')
-                    check_settings(value, kind)
-                    result[key] = (w.relative(area, 'addons/' + package_id + '/state.json'), value, False)
-    return result
+def records(area, overrides=None, issues=None, reserved=None):
+    from workbench_library import records as read
+    return read(area, overrides, issues, set() if reserved is None else reserved)
 
 
-def catalog(area):
+def catalog(area, issues=None):
+    from workbench_library import boundary
     items = []
-    for key, (path, state, adapted) in records(area).items():
+    for key, (path, state, adapted) in records(area, issues=issues).items():
         versions = [{'version':v, **{k:r[k] for k in ('revision','title','summary','section')}} for v,r in state['versions'].items()]
         items.append({'key':key, 'id':state['id'], 'package_type':key.split('/')[0],
             'title':versions[0]['title'], 'enabled':state['enabled'],
@@ -133,41 +90,33 @@ def catalog(area):
             'selection_mode':state.get('selection_mode', 'fixed'), 'selected_version':state.get('selected_version'),
             'versions':versions, 'fingerprint':w.sha(w.read_bytes(path)),
             'state_path':path.relative_to(area).as_posix(), 'adapted':adapted})
-    own=personal.catalog(area)
-    if own is not None:items.append(own)
+    with boundary(issues,personal.KEY):
+        own=personal.catalog(area)
+        if own is not None:items.append(own)
     return {'schema':1, 'kind':'letsgal-package-catalog', 'items':items}
 
 
-def library(area, overrides=None, staged=None, render_html=False):
-    items = []
-    for key, (path, state, adapted) in records(area, overrides).items():
-        visible = state['enabled'] or state.get('show_when_paused', False)
-        for version, record in state['versions'].items():
-            meta = dict(record, id=state['id'], version=version)
-            if visible:
-                wiki = path.parent / version / 'wiki-library.json' if adapted else path.parent / version / 'wiki-library.json'
-                raw = staged[wiki] if staged and wiki in staged else w.read_bytes(wiki)
-                digest = record['wiki_sha256'] if adapted else record['files']['wiki-library.json']
-                if w.sha(raw) != digest:
-                    raise ValueError('Registered Wiki changed: ' + key)
-                item = copy.deepcopy(w.validate_library(json.loads(raw.decode('utf-8-sig'), object_pairs_hook=w.unique), meta))
-            else:
-                item = {k:meta[k] for k in ('id','version','revision','title','summary','section')}
-                item.update(uid='ext-'+w.sha(json.dumps([meta[k] for k in ('section','id','version','revision')],ensure_ascii=False).encode())[:16], documents=[])
-            item.update(package_key=key, enabled=state['enabled'], wiki_visible=visible,
-                selection_mode=state.get('selection_mode','fixed'), selected_version=state.get('selected_version'),
-                status='available' if state['enabled'] else 'paused',
-                selected=state['enabled'] and state.get('selection_mode','fixed') == 'fixed' and version == state.get('selected_version'))
-            items.append(item)
-    own=personal.library_item(area,overrides,staged)
-    if own is not None:items.append(own)
-    if len(items) > 200:
-        raise ValueError('Too many registered Wiki versions')
-    identities = [x['uid'] for x in items]
-    if len(set(identities)) != len(identities):
-        raise ValueError('Duplicate Wiki identities')
+def library(area, overrides=None, staged=None, render_html=False, progress=None, issues=None, include_hidden=False):
+    from workbench_library import boundary, edition
     from workbench_mounts import complete
-    return complete(area,items,staged,render_html)
+    items=[]
+    reserved=set()
+    registered=records(area,overrides,issues,reserved)
+    total=sum(len(state['versions']) for _,state,_ in registered.values())
+    if progress: progress('mounts',0,total)
+    done=0
+    for key,(path,state,adapted) in registered.items():
+        for version,record in state['versions'].items():
+            with boundary(None if key in (overrides or {}) else issues,key,version):
+                items.append(edition(path,state,adapted,key,version,record,staged))
+            done+=1
+            if progress: progress('mounts',done,total)
+    if progress: progress('personal')
+    changing=personal.KEY in (overrides or {}) or any('preferences' in p.parts or p.name=='user.md' for p in (staged or {}))
+    with boundary(None if changing else issues,personal.KEY):
+        own=personal.library_item(area,overrides,staged)
+        if own is not None:items.append(own)
+    return complete(area,items,staged,render_html,issues,reserved,include_hidden)
 
 
 def change(area, key, patch, expected=None):
@@ -175,7 +124,7 @@ def change(area, key, patch, expected=None):
     if not isinstance(patch,dict) or not patch or set(patch)-{'enabled','show_when_paused','selected_version','selection_mode'}:
         raise ValueError('Unsupported state change')
     with w.lock(area):
-        row = records(area).get(key)
+        row = target_record(area,key)
         if row is None:
             raise ValueError('Package is not registered')
         path, current, adapted = row
@@ -204,7 +153,7 @@ def register(area, declaration, apply=False, replace=False):
     if not isinstance(versions, dict) or not versions:
         raise ValueError('No declared versions')
     with w.lock(area) if apply else readonly():
-        existing = records(area).get(key)
+        existing = target_record(area,key)
         if existing and not existing[2]:
             raise ValueError('Package already has native state; use that authority')
         proposed = copy.deepcopy(existing[1]) if existing else {

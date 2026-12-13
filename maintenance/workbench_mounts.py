@@ -100,42 +100,41 @@ def read_item(path, kind, expected_id=None, expected_version=None, document_base
         item['navigation']=value['navigation']
     return item
 
-def legacy_items(user_area, registered, render_html):
+def legacy_items(user_area, registered, render_html, issues=None):
+    from workbench_library import boundary
     area=ordinary(user_area)
     if not area.is_dir(): raise ValueError('User area does not exist')
     items=[]
-    plugins=area/'plugins'
-    if plugins.exists():
-        ordinary(plugins)
-        for plugin in sorted(plugins.iterdir()):
-            ordinary(plugin)
-            if not plugin.is_dir() or ('plugin-guide',plugin.name) in registered: continue
-            for version in sorted(plugin.iterdir()):
-                ordinary(version)
-                if not version.is_dir(): continue
-                manifest=version/'wiki.json'
-                if manifest.exists(): items.append(read_item(manifest,'plugin',plugin.name,version.name,render_html=render_html))
-    addons=area/'addons'
-    if addons.exists():
-        ordinary(addons)
-        for addon in sorted(addons.iterdir()):
-            ordinary(addon)
-            if not addon.is_dir() or ('addon',addon.name) in registered: continue
-            if (addon/'state.json').exists(): continue
-            catalog=addon/'wiki'
-            if not catalog.exists(): continue
-            ordinary(catalog)
-            if not catalog.is_dir(): raise ValueError('Expected an addon Wiki directory')
-            for manifest in sorted(catalog.glob('*.json')):
-                # Adapter lives outside the checked version payload. It reads only
-                # the selected package's declared Markdown; no install or activation.
-                version=manifest.stem
-                if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,79}',version) or version.endswith('.'):
-                    raise ValueError('Invalid addon version directory')
-                items.append(read_item(manifest,'reference',addon.name,version,addon/version,render_html))
-    personal=area/'preferences/wiki.json'
-    if personal.exists(): items.append(read_item(personal,'personal',render_html=render_html))
+    for prefix,kind in [('plugins','plugin-guide'),('addons','addon')]:
+        with boundary(issues,prefix):
+            root=ordinary(area/prefix)
+            if not root.exists(): continue
+            for folder in sorted(root.iterdir()):
+                key=kind+'/'+folder.name
+                if (kind,folder.name) in registered: continue
+                with boundary(issues,key):
+                    ordinary(folder)
+                    if not folder.is_dir():continue
+                    if kind=='plugin-guide':
+                        for version in sorted(folder.iterdir()):
+                            with boundary(issues,key,version.name):
+                                if not ordinary(version).is_dir():continue
+                                manifest=ordinary(version/'wiki.json')
+                                if manifest.exists():items.append(read_item(manifest,'plugin',folder.name,version.name,render_html=render_html))
+                    else:
+                        if (folder/'state.json').exists(): continue
+                        catalog=ordinary(folder/'wiki')
+                        if not catalog.exists():continue
+                        if not catalog.is_dir():raise ValueError('Expected an addon Wiki directory')
+                        for manifest in sorted(catalog.glob('*.json')):
+                            with boundary(issues,key,manifest.stem):
+                                version=w.token(manifest.stem,True)
+                                items.append(read_item(manifest,'reference',folder.name,version,folder/version,render_html))
+    with boundary(issues,'preferences/wiki.json'):
+        personal=ordinary(area/'preferences/wiki.json')
+        if personal.exists():items.append(read_item(personal,'personal',render_html=render_html))
     return items
+
 
 def portable_items(value):
     """A saved reading library never supplies the state of an installed package."""
@@ -178,53 +177,85 @@ def portable_items(value):
             clean.update(w.audience_fields(doc))
             if 'path' in doc:
                 path=doc['path']
-                if not isinstance(path,str) or len(path)>1000 or not path or '\\' in path or ':' in path or PurePosixPath(path).is_absolute() or '..' in PurePosixPath(path).parts:
+                if not isinstance(path,str) or len(path)>1000 or not path.strip() or '\\' in path or ':' in path or PurePosixPath(path).is_absolute() or '..' in PurePosixPath(path).parts:
                     raise ValueError('Invalid document reference')
                 clean['path']=path
             item['documents'].append(clean)
         if visible and 'navigation' in row:
+            if row['navigation'] is None:raise ValueError('Invalid Wiki navigation')
             w.validate_navigation(row['navigation'],item['documents'])
             item['navigation']=row['navigation']
         items.append(item)
     return items
 
 
-def complete(area, items, staged=None, render_html=False):
-    registered={tuple(row['package_key'].split('/',1)) for row in items}
-    legacy=legacy_items(area,registered,render_html)
+def complete(area, items, staged=None, render_html=False, issues=None, reserved=None, include_hidden=False):
+    from workbench_library import boundary
+    registered={tuple(row['package_key'].split('/',1)) for row in items} | (reserved or set())
+    registered.add(('personal','letsgal-personal'))
+    authoritative={('skills' if kind=='plugin-guide' else 'references' if kind=='addon' else 'personal',key) for kind,key in registered}
+    authoritative.update((row['section'],row['id']) for row in items)
+    legacy=legacy_items(area,registered,render_html,issues)
     for row in legacy:
         row.update(enabled=row['status']=='available',wiki_visible=row['status']=='available')
-    items.extend(legacy)
-    authoritative={(row['section'],row['id']) for row in items if row.get('package_key')}
-    identities={row['uid'] for row in items}
-    if len(identities)!=len(items):
-        raise ValueError('Duplicate Wiki identity in package manifests')
-    directory=w.relative(area,'workbench/libraries')
+    result={}
+    for row in [*items,*legacy]:
+        with boundary(issues,row.get('package_key',row['id']),row['version']):
+            if row['uid'] in result:raise ValueError('Duplicate Wiki identity in package manifests')
+            if len(result)>=200:raise ValueError('Too many Wiki editions')
+            w.encode(row)
+            result[row['uid']]=row
+    identities=set(result)
     staged=staged or {}
-    paths=set(directory.glob('*.json'))
-    paths.update(p for p in staged if p.parent==directory and p.suffix=='.json')
-    imported={}
-    for path in sorted(paths):
-        value=json.loads(staged[path].decode('utf-8-sig'),object_pairs_hook=w.unique) if path in staged else w.read_json(path)
-        for row in portable_items(value):
-            uid=row['uid']
-            if (row['section'],row['id']) in authoritative or uid in identities:
-                continue
-            if uid in imported and imported[uid]!=row:
-                raise ValueError('Reading libraries disagree on edition '+uid)
-            imported[uid]=row
-    items.extend(imported.values())
-    if len(items)>200:
-        raise ValueError('Too many Wiki editions')
-    return {'schema':2,'kind':'letsgal-wiki-library','items':items}
+    with boundary(issues,'workbench/libraries'):
+        directory=w.relative(area,'workbench/libraries')
+        paths=set(directory.glob('*.json'))
+        paths.update(p for p in staged if p.parent==directory and p.suffix=='.json')
+        for path in sorted(paths):
+            if path in staged and staged[path] is None: continue
+            with boundary(None if path in staged else issues,'libraries/'+path.name):
+                value=json.loads(staged[path].decode('utf-8-sig'),object_pairs_hook=w.unique) if path in staged else w.read_json(path)
+                incoming={}
+                for row in portable_items(value):
+                    uid=row['uid']
+                    if (row['section'],row['id']) in authoritative or uid in identities:continue
+                    if uid in result and result[uid]!=row:raise ValueError('Reading libraries disagree on edition '+uid)
+                    w.encode(row)
+                    incoming[uid]=row
+                if len(result.keys()|incoming.keys())>200:raise ValueError('Too many Wiki editions')
+                result.update(incoming)
+    if not include_hidden:
+        with boundary(issues,'workbench/shelf.json'):
+            hidden=shelf(area,staged)['hidden']
+            result={k:v for k,v in result.items() if k not in hidden or v.get('editable')}
+    return {'schema':2,'kind':'letsgal-wiki-library','items':list(result.values())}
+
+
+def validate_shelf(value):
+    if not isinstance(value,dict) or set(value)!={'hidden'} or not isinstance(value['hidden'],list) or len(value['hidden'])>600:
+        raise ValueError('Invalid shelf')
+    if any(not isinstance(x,str) or not re.fullmatch(r'ext-[0-9a-f]{16}',x) for x in value['hidden']):
+        raise ValueError('Invalid shelf entry')
+    return value
+
+
+def shelf(area,staged=None):
+    path=w.relative(area,'workbench/shelf.json')
+    if path in (staged or {}):return validate_shelf(json.loads(staged[path],object_pairs_hook=w.unique))
+    return validate_shelf(w.read_json(path)) if path.exists() else {'hidden':[]}
 
 
 def mount(area, value):
     rows=portable_items(value)
     with w.lock(area):
         staged={}
-        current={r['uid']:r for r in w.collect(area)['items']}
+        from workbench_packages import library,records
+        current={r['uid']:r for r in library(area,issues=[],include_hidden=True)['items']}
         registered={(r['section'],r['id']) for r in current.values() if r.get('package_key')}
+        reserved=set()
+        records(area,issues=[],reserved=reserved)
+        registered.update(('skills' if kind=='plugin-guide' else 'references',key) for kind,key in reserved)
+        registered.add(('personal','letsgal-personal'))
         for row in rows:
             uid=row['uid']
             if (row['section'],row['id']) in registered:
@@ -236,6 +267,7 @@ def mount(area, value):
                 if old!=row:
                     raise ValueError('A different copy of this edition is already mounted: '+uid)
                 continue
+            if path.exists():raise ValueError('A reading library already occupies this slot. Review it first.')
             staged[path]=w.encode(wrapped)
         changes,report=w.refresh_changes(area,staged=staged)
         changes.update(staged)

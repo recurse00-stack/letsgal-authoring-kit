@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+ <defs>
+  <linearGradient id="night" x1="36" y1="8" x2="218" y2="247" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#354c80"/><stop offset=".46" stop-color="#1d305c"/><stop offset="1" stop-color="#111733"/>
+  </linearGradient>
+  <radialGradient id="dusk" cx=".5" cy=".2" r=".59">
+   <stop stop-color="#b991ea" stop-opacity=".34"/><stop offset="1" stop-color="#3b5998" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="edge" x2=".25" y2="1">
+   <stop stop-color="#9fb4f6"/><stop offset=".48" stop-color="#4767aa"/><stop offset="1" stop-color="#192246"/>
+  </linearGradient>
+  <linearGradient id="jade" x1="34" y1="85" x2="122" y2="208" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#c8fff1"/><stop offset=".47" stop-color="#69ead7"/><stop offset="1" stop-color="#22b9b7"/>
+  </linearGradient>
+  <linearGradient id="iris" x1="218" y1="74" x2="138" y2="205" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#ece6ff"/><stop offset=".49" stop-color="#a7b1ff"/><stop offset="1" stop-color="#7273fb"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="117" y1="32" x2="142" y2="112" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#fff7cf"/><stop offset=".48" stop-color="#ffda86"/><stop offset="1" stop-color="#ff9c51"/>
+  </linearGradient>
+ </defs>
+ <rect x="5" y="5" width="246" height="246" rx="59" fill="url(#night)" stroke="url(#edge)" stroke-width="4"/>
+ <rect x="7" y="7" width="242" height="242" rx="57" fill="url(#dusk)"/>
+ <g id="leaf">
+  <path fill="#147681" d="M25 106q0-6 6-5l83 31 7 80c-26-14-53-19-90-18q-6 0-6-6Z"/>
+  <path fill="#4b54be" d="M231 106q0-6-6-5l-83 31-7 80c26-14 53-19 90-18q6 0 6-6Z"/>
+  <path fill="url(#jade)" d="M36 85q0-6 7-5c31 4 56 15 74 33q4 4 4 10v85c-24-19-48-28-79-30q-6-.5-6-7Z"/>
+  <path fill="url(#iris)" d="M220 85q0-6-7-5c-31 4-56 15-74 33q-4 4-4 10v85c24-19 48-28 79-30q6-.5 6-7Z"/>
+  <path d="M42 82q44 6 75 35M214 82q-44 6-75 35" stroke="#fff" stroke-opacity=".64" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="#192e54" stroke-width="10" stroke-linecap="round">
+   <path d="M57 112q24 5 42 18M199 112q-24 5-42 18"/>
+   <path d="M57 140q18 3 31 11M199 140q-18 3-31 11"/>
+  </g>
+  <path fill="url(#gold)" d="M125 32Q128 22 131 32C136 56 140 60 162 66Q171 69 162 72C140 78 136 83 131 106Q128 116 125 106C120 83 116 78 94 72Q85 69 94 66C116 60 120 56 125 32Z"/>
+  <path fill="#fff8d7" d="M128 32C132 58 137 63 159 69H128Z"/>
+ </g>
+</svg>

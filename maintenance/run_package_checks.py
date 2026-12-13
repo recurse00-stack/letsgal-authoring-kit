@@ -211,8 +211,12 @@ class Contracts(unittest.TestCase):
         self.assertEqual(output.read_bytes(),before)
         broken=self.area/'workbench/libraries/broken.json'
         broken.write_bytes(b'{}')
-        with self.assertRaises(ValueError):w.setup(ROOT,self.area)
+        result=w.setup(ROOT,self.area)
+        self.assertEqual(result['status'],'ready')
+        self.assertEqual(result['issues'],[dict(key='libraries/broken.json',version='',reason='format')])
+        self.assertEqual(broken.read_bytes(),b'{}')
         self.assertEqual(output.read_bytes(),before)
+        with self.assertRaises(ValueError):p.library(self.area)
 
     def test_main_setup_preserves_package_choices(self):
         self.register();p.change(self.area,self.key,{'enabled':False,'show_when_paused':True});before=self.state()
